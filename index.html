@@ -15,11 +15,163 @@
 .history{height:160px;overflow:auto;background:#111831;border:1px solid #303d68;border-radius:16px;padding:12px;margin:14px 0}.entry{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #ffffff0c}.entry:last-child{border:0}.tag{font-size:11px;border-radius:7px;padding:3px 7px;background:#26345e;color:var(--muted);min-width:52px;text-align:center}.entry strong{overflow-wrap:anywhere}
 .controls{display:flex;gap:10px;margin-top:14px}.controls input{flex:1;min-width:0;background:#10172f;color:white;border:1px solid #53618f;border-radius:13px;padding:14px 15px;font-size:16px;outline:none}.controls input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e6e222}button{border:0;border-radius:13px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}.send{background:linear-gradient(90deg,#49d6d1,#7ce8b0);color:#102033}.secondary{background:#303d68;color:#eaf0ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hint{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}.message{min-height:24px;color:var(--yellow);font-size:14px;margin-top:10px}.overlay{position:fixed;inset:0;background:#080c1bdc;display:grid;place-items:center;padding:20px}.modal{max-width:440px;width:100%;text-align:center;background:#202a4d;border:1px solid #59658e;border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 8px;font-size:30px}.modal p{color:var(--muted);line-height:1.55}.modal button{margin-top:10px}.word-manager{margin-top:14px;background:#111831;border:1px solid #46517c;border-radius:16px;padding:14px}.manager-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.manager-head strong{color:var(--cyan)}.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.manager-box{background:#1b2342;border:1px solid #3c4b79;border-radius:12px;padding:12px;min-width:0}.manager-box h3{font-size:15px;margin:0 0 8px}.manager-box input{width:100%;min-width:0;background:#10172f;color:white;border:1px solid #53618f;border-radius:9px;padding:10px;font-size:14px;margin-bottom:8px}.manager-box button{width:100%;padding:10px;font-size:13px}.manager-note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:8px}.manager-status{font-size:13px;color:var(--yellow);margin-top:10px;min-height:18px}@media(max-width:480px){.manager-grid{grid-template-columns:1fr}}.hidden{display:none!important}
 @media(max-width:560px){.arena{grid-template-columns:1fr}.player{min-height:92px}.history{height:135px}.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.send{width:100%}}
+
+/* ===== GIAO DIỆN NỐI TỪ: NEON ARENA ===== */
+:root{
+ --bg:#080d1d;--panel:#121d39;--panel2:#1b2a4c;--text:#f5f8ff;
+ --muted:#aab9d6;--cyan:#69f0e2;--pink:#ff83c5;--yellow:#ffda78;--green:#86f5b1;
+}
+html{min-height:100%;background:#080d1d}
+body{
+ min-height:100vh;min-height:100svh;align-items:center;padding:30px 18px;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(55,111,190,.32),transparent 34%),
+  radial-gradient(ellipse at 92% 82%,rgba(164,61,150,.24),transparent 32%),
+  radial-gradient(ellipse at 50% 110%,rgba(33,167,166,.12),transparent 40%),
+  linear-gradient(145deg,#080d1d,#101a32 55%,#0b1022);
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+ background-image:linear-gradient(rgba(150,190,230,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(150,190,230,.055) 1px,transparent 1px);
+ background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 88%);
+}
+.app{width:min(960px,100%);position:relative;z-index:1}
+header{text-align:center;margin:0 0 24px}
+h1{
+ font-size:clamp(38px,7vw,58px);font-weight:950;letter-spacing:3px;
+ background:linear-gradient(100deg,#6cf3e4 8%,#f7ffff 48%,#ff83c5 92%);
+ color:transparent;background-clip:text;-webkit-background-clip:text;
+ filter:drop-shadow(0 5px 22px rgba(90,224,225,.2));
+}
+header>p:not(.creator-credit){color:#b9c8e4;margin:8px 0 0;font-size:15px}
+.creator-credit{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ margin:16px 0 0!important;padding:10px 18px;
+ border:1px solid rgba(255,218,120,.46);border-radius:999px;
+ background:linear-gradient(110deg,rgba(95,66,22,.35),rgba(28,52,75,.75),rgba(95,38,77,.32));
+ box-shadow:0 0 0 3px rgba(255,218,120,.045),0 0 28px rgba(255,202,93,.16),inset 0 1px rgba(255,255,255,.12);
+ color:#ffe7a4!important;font-size:12px!important;letter-spacing:1.2px;font-weight:800;
+ animation:creatorGlow 3.2s ease-in-out infinite;
+}
+.creator-credit strong{
+ font-size:clamp(14px,2.5vw,17px);font-weight:950;letter-spacing:1.6px;
+ color:transparent;background:linear-gradient(90deg,#fff0b0,#ffd15c,#fff7d5);
+ background-clip:text;-webkit-background-clip:text;
+ text-shadow:0 0 18px rgba(255,211,100,.18);
+}
+.creator-label{font-size:10px;letter-spacing:1.6px;color:#e9d9ae}
+.creator-star{color:#ffe08a;font-size:16px;text-shadow:0 0 12px rgba(255,215,105,.8)}
+@keyframes creatorGlow{
+ 0%,100%{box-shadow:0 0 0 3px rgba(255,218,120,.04),0 0 22px rgba(255,202,93,.12),inset 0 1px rgba(255,255,255,.1)}
+ 50%{box-shadow:0 0 0 4px rgba(255,218,120,.08),0 0 34px rgba(255,202,93,.23),inset 0 1px rgba(255,255,255,.16)}
+}
+.card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(23,36,69,.96),rgba(13,23,47,.97));
+ border:1px solid rgba(132,166,221,.24);border-radius:28px;
+ padding:clamp(17px,3.4vw,32px);
+ box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06);
+ backdrop-filter:blur(16px);
+}
+.card:before{
+ content:"";position:absolute;left:8%;right:8%;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(105,240,226,.55),rgba(255,131,197,.45),transparent);
+}
+.top{justify-content:center;gap:9px;margin-bottom:22px}
+.pill{
+ padding:9px 14px;color:#c0cce4;font-size:13px;
+ background:linear-gradient(135deg,rgba(8,18,41,.86),rgba(27,43,76,.82));
+ border:1px solid rgba(133,162,211,.2);border-radius:12px;
+ box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.pill b{color:#ffdb80}
+.arena{gap:16px}
+.player{
+ position:relative;overflow:hidden;min-height:142px;padding:19px;
+ background:linear-gradient(145deg,rgba(13,26,53,.96),rgba(20,32,63,.93));
+ border:1px solid rgba(131,158,205,.2);border-radius:20px;
+ box-shadow:inset 0 1px rgba(255,255,255,.04),0 10px 26px rgba(0,0,0,.12);
+ transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.player:after{
+ content:"";position:absolute;width:120px;height:120px;right:-55px;bottom:-75px;
+ border-radius:50%;background:currentColor;opacity:.055;filter:blur(4px);pointer-events:none;
+}
+.player.active{border-color:rgba(105,240,226,.72);box-shadow:0 0 0 1px rgba(105,240,226,.12),0 0 30px rgba(77,225,211,.12),inset 0 1px rgba(255,255,255,.06);transform:translateY(-2px)}
+.you{color:var(--cyan)}.bot{color:var(--pink)}
+.name{font-size:12px;font-weight:800;letter-spacing:1.6px;color:#aab9d6}
+.word{font-size:clamp(24px,4.3vw,34px);font-weight:900;margin-top:18px;letter-spacing:.2px}
+.you .word{color:#79f5e6;text-shadow:0 0 22px rgba(105,240,226,.17)}
+.bot .word{color:#ff91ca;text-shadow:0 0 22px rgba(255,120,183,.14)}
+.status{
+ margin:20px 0 13px;padding:11px 14px;min-height:44px;
+ border:1px solid rgba(126,157,209,.16);border-radius:13px;
+ background:rgba(8,17,37,.46);color:#c5d2e9;font-size:14px;
+}
+.turn{color:#ffe18d}
+.history{
+ height:180px;padding:12px 14px;margin:14px 0;
+ background:rgba(7,15,33,.67);border:1px solid rgba(127,158,207,.18);border-radius:16px;
+ scrollbar-color:#40577e transparent;scrollbar-width:thin;
+}
+.entry{gap:12px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.055)}
+.tag{background:rgba(84,117,170,.17);border:1px solid rgba(133,165,218,.15);color:#b6c8e8;border-radius:8px;font-weight:800}
+.entry strong{color:#eef5ff;font-size:14px}
+.controls{gap:11px;margin-top:16px}
+.controls input{
+ background:rgba(7,15,33,.78);border:1px solid rgba(135,169,220,.3);
+ border-radius:14px;padding:15px 16px;color:#f5f8ff;font-size:16px;
+ box-shadow:inset 0 2px 8px rgba(0,0,0,.15);transition:border-color .2s,box-shadow .2s;
+}
+.controls input::placeholder{color:#7789aa}
+.controls input:focus{border-color:#69e9df;box-shadow:0 0 0 3px rgba(99,230,226,.12),0 0 22px rgba(99,230,226,.07)}
+button{border-radius:13px;font-weight:850;letter-spacing:.35px;transition:transform .16s,filter .16s,box-shadow .16s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:active{transform:translateY(0) scale(.98)}
+.send{
+ background:linear-gradient(105deg,#58e5d8,#8af0ae);color:#082531;
+ box-shadow:0 8px 22px rgba(74,218,195,.16),inset 0 1px rgba(255,255,255,.5);
+}
+.secondary{
+ background:linear-gradient(145deg,#263b67,#1b2b50);color:#dce8ff;
+ border:1px solid rgba(147,175,224,.2);box-shadow:inset 0 1px rgba(255,255,255,.05);
+}
+.actions{gap:9px;margin-top:14px}
+.actions button{padding:10px 14px;font-size:13px}
+.message{color:#ffe18d;font-weight:650}
+.hint{color:#91a2c2;font-size:12px;line-height:1.7;margin-top:16px}
+.hint a{color:#7cece2!important;text-decoration:none;border-bottom:1px solid rgba(124,236,226,.35)}
+.hint a:hover{color:#fff!important}
+.overlay{background:rgba(3,7,18,.82);backdrop-filter:blur(9px)}
+.modal{
+ background:linear-gradient(145deg,#1d3158,#111d3a);border:1px solid rgba(131,177,224,.3);
+ border-radius:24px;padding:32px 28px;box-shadow:0 28px 100px rgba(0,0,0,.65),0 0 45px rgba(75,203,198,.08);
+}
+.modal h2{font-size:31px;background:linear-gradient(90deg,#78f0e2,#fff,#ff91c8);color:transparent;background-clip:text;-webkit-background-clip:text}
+.modal p{color:#bac9e4}
+#start{min-width:190px;background:linear-gradient(105deg,#58e5d8,#94f2ad);color:#092632}
+@media(max-width:560px){
+ body{padding:18px 10px;align-items:flex-start}
+ header{margin-bottom:18px}
+ .creator-credit{gap:7px;padding:9px 12px;flex-wrap:wrap}
+ .creator-label{font-size:9px}
+ .creator-credit strong{font-size:14px}
+ .arena{grid-template-columns:1fr}
+ .player{min-height:100px}
+ .history{height:150px}
+ .controls{flex-wrap:wrap}
+ .controls input{flex-basis:100%}
+ .send{width:100%}
+ .top{gap:7px}
+ .pill{font-size:12px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){.creator-credit{animation:none}button,.player{transition:none}}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p style="font-size:13px;color:var(--cyan);font-weight:700;letter-spacing:.5px;margin-top:10px">✦ Nhà sáng tạo: Nguyễn Á Châu ✦</p></header>
+<header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
 <main class="card">
  <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><span class="pill">🤖 Độ khó: <b>Ác mộng ☠️</b></span><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
  <section class="arena">
@@ -30,14 +182,8 @@
  <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
  <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
  <div class="message" id="message" aria-live="polite"></div>
- <div class="actions"><button class="secondary" id="wordMenuBtn">⚙️ Quản lý từ</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
- <section class="word-manager hidden" id="wordManager">
-  <div class="manager-head"><strong>🧰 QUẢN LÝ KHO TỪ</strong><button class="secondary" id="closeWordManager" style="padding:6px 10px">✕</button></div>
-  <div class="manager-grid">
-   <div class="manager-box"><h3>➕ Thêm từ</h3><input id="addWordInput" maxlength="50" placeholder="Ví dụ: trường lớp"><button class="send" id="addWordBtn">THÊM VÀO KHO</button><div class="manager-note">Từ được thêm sẽ lưu trên trình duyệt và có thể được máy sử dụng.</div></div>
-   <div class="manager-box"><h3>➖ Xóa từ</h3><input id="removeWordInput" maxlength="50" placeholder="Ví dụ: cây xanh"><button class="secondary" id="removeWordBtn">CHẶN TỪ NÀY</button><div class="manager-note">Máy sẽ không chọn cụm này nữa, kể cả khi từ có trong từ điển tải về.</div></div>
-  </div><div class="manager-status" id="managerStatus" aria-live="polite"></div>
- </section>
+ <div class="actions"><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
+
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
@@ -247,14 +393,6 @@ function botTurn(){locked=true;update();$("status").innerHTML='🤖 Máy đang s
 function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);score++;streak++;say("Chuẩn rồi!");botTurn()}
 function start(){started=true;$("overlay").classList.add("hidden");$("answer").focus();$("status").textContent="Bạn đi trước — hãy nhập một cụm từ bất kỳ!";$("answer").disabled=false}
 function restart(){used.clear();score=0;streak=0;last="";locked=false;started=true;$("answer").disabled=false;$("answer").placeholder="Ví dụ: học sinh...";$("history").innerHTML="";$("youWord").textContent="Sẵn sàng!";$("botWord").textContent="Đang chờ...";$("status").textContent="Bạn đi trước — hãy nhập một cụm từ bất kỳ!";say("");update();$("answer").value="";$("answer").focus()}
-$("wordMenuBtn").onclick=()=>{$("wordManager").classList.toggle("hidden");if(!$ ("wordManager").classList.contains("hidden"))$("addWordInput").focus();};
-$("closeWordManager").onclick=()=>$("wordManager").classList.add("hidden");
-function validManagedWord(raw){const w=norm(raw);return w.split(" ").length===2&&/^\p{L}+ \p{L}+$/u.test(w)?w:"";}
-function refreshWordCount(){const n=playableWords().length;$("dictStatus").textContent=`📚 Kho từ: ${n.toLocaleString("vi-VN")} cụm`}
-function addManagedWord(){const w=validManagedWord($("addWordInput").value);if(!w){$("managerStatus").textContent="Hãy nhập cụm gồm đúng 2 tiếng, ví dụ: trường lớp.";return;}if(customAdded.has(w)&&!blockedWords.has(w)){ $("managerStatus").textContent="Từ này đã có trong kho tự thêm rồi.";return;}blockedWords.delete(w);customAdded.add(w);saveWordOverrides();rebuildWordIndex();$("addWordInput").value="";$("managerStatus").textContent=`Đã thêm “${w}”. Máy có thể dùng từ này khi nối.`;refreshWordCount();}
-function removeManagedWord(){const w=validManagedWord($("removeWordInput").value);if(!w){$("managerStatus").textContent="Hãy nhập cụm gồm đúng 2 tiếng, ví dụ: cây xanh.";return;}if(blockedWords.has(w)){ $("managerStatus").textContent=`“${w}” đã nằm trong danh sách chặn rồi.`;return;}blockedWords.add(w);customAdded.delete(w);saveWordOverrides();rebuildWordIndex();$("removeWordInput").value="";$("managerStatus").textContent=`Đã chặn “${w}”. Máy sẽ không chọn cụm này nữa.`;refreshWordCount();}
-$("addWordBtn").onclick=addManagedWord;$("removeWordBtn").onclick=removeManagedWord;
-$("addWordInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManagedWord()});$("removeWordInput").addEventListener("keydown",e=>{if(e.key==="Enter")removeManagedWord()});
 $("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("restart").onclick=restart;
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
