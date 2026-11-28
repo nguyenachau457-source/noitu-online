@@ -230,7 +230,7 @@ button:active{transform:translateY(0) scale(.98)}
 <div class="app">
 <header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
 <main class="card">
- <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn" data-difficulty="easy" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải">Vừa</button><button type="button" class="difficulty-btn active" data-difficulty="hard" aria-pressed="true" title="Máy chọn từ có ít đường nối tiếp nhất">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
+ <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn active" data-difficulty="easy" aria-pressed="true" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải" aria-pressed="false">Vừa</button><button type="button" class="difficulty-btn" data-difficulty="hard" title="Máy chọn từ có ít đường nối tiếp nhất" aria-pressed="false">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
  <section class="opening-box" id="openingBox">
   <div class="opening-kicker">🎲 CỤM TỪ NGẪU NHIÊN</div>
   <div class="opening-word" id="openingWord">Chờ bốc từ...</div>
@@ -319,7 +319,7 @@ bảo vệ;vệ sinh;sinh thái;thái độ;độ lượng;lượng thứ;thứ 
 bank.push(...extraWords.split(";").map(norm).filter(w => w && w.split(" ").length >= 2));
 bank.splice(0, bank.length, ...new Set(bank.map(norm).filter(w => w.split(" ").length === 2)));
 
-let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="hard", botTimer=null;
+let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="easy", botTimer=null;
 const first=s=>norm(s).split(" ")[0], lastWord=s=>norm(s).split(" ").at(-1);
 let wordIndex = new Map();
 const CUSTOM_ADD_KEY="noi-tu-custom-added-v1", BLOCKED_KEY="noi-tu-custom-blocked-v1";
