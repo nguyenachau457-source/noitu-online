@@ -377,7 +377,7 @@ function updateProfileUI(){
  $("totalPoints").textContent=profile.points.toLocaleString("vi-VN");
  $("totalWins").textContent=profile.wins.toLocaleString("vi-VN");
  $("welcomeTitle").textContent="Chào mừng trở lại, "+profile.name+"!";
- $("profileSummary").textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván đã chơi. Thành tích đã được lưu trên thiết bị này.";
+ $("profileSummary").textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván · 🧩 "+profile.totalMoves+" lượt nối · 🔥 Kỷ lục chuỗi: "+profile.bestStreak+". Đã lưu trên thiết bị này.";
 }
 function showReadyProfile(){
  $("welcomePanel").classList.add("hidden");
