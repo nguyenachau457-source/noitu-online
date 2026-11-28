@@ -187,6 +187,24 @@ button:active{transform:translateY(0) scale(.98)}
  .difficulty-btn{padding:8px 12px}
 }
 
+
+.opening-box{
+ position:relative;text-align:center;margin:0 0 17px;padding:18px 16px 16px;
+ border:1px solid rgba(255,218,120,.38);border-radius:19px;
+ background:radial-gradient(ellipse at 50% 0,rgba(255,213,112,.12),transparent 72%),linear-gradient(135deg,rgba(29,45,75,.96),rgba(17,28,53,.98));
+ box-shadow:0 10px 32px rgba(0,0,0,.2),0 0 28px rgba(255,211,112,.07),inset 0 1px rgba(255,255,255,.06);
+}
+.opening-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffdf91}
+.opening-word{
+ margin:8px 0 7px;font-size:clamp(28px,5vw,40px);font-weight:950;letter-spacing:.4px;
+ color:transparent;background:linear-gradient(90deg,#fff1b5,#ffd267,#fff8de);
+ background-clip:text;-webkit-background-clip:text;
+ text-shadow:0 0 22px rgba(255,210,102,.16);
+ overflow-wrap:anywhere;
+}
+.opening-turn{font-size:13px;line-height:1.5;color:#bbcae5}
+.player.active{border-color:rgba(105,240,226,.72);box-shadow:0 0 0 1px rgba(105,240,226,.12),0 0 30px rgba(77,225,211,.12),inset 0 1px rgba(255,255,255,.06);transform:translateY(-2px)}
+
 </style>
 </head>
 <body>
@@ -194,11 +212,16 @@ button:active{transform:translateY(0) scale(.98)}
 <header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
 <main class="card">
  <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn" data-difficulty="easy" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải">Vừa</button><button type="button" class="difficulty-btn active" data-difficulty="hard" aria-pressed="true" title="Máy chọn từ có ít đường nối tiếp nhất">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
- <section class="arena">
-  <div class="player you active" id="youCard"><div class="name">🧑 Bạn</div><div class="word" id="youWord">Sẵn sàng chưa?</div></div>
-  <div class="player bot" id="botCard"><div class="name">🤖 Máy</div><div class="word" id="botWord">Đang chờ...</div></div>
+ <section class="opening-box" id="openingBox">
+  <div class="opening-kicker">🎲 CỤM TỪ NGẪU NHIÊN</div>
+  <div class="opening-word" id="openingWord">Chờ bốc từ...</div>
+  <div class="opening-turn" id="openingTurn">Bấm “Bắt đầu chơi” để web chọn từ và người trả lời</div>
  </section>
- <div class="status" id="status">Nhập cụm từ gồm đúng 2 tiếng để bắt đầu!</div>
+ <section class="arena">
+  <div class="player you" id="youCard"><div class="name">🧑 BẠN</div><div class="word" id="youWord">Chờ lượt...</div></div>
+  <div class="player bot" id="botCard"><div class="name">🤖 MÁY</div><div class="word" id="botWord">Chờ lượt...</div></div>
+ </section>
+ <div class="status" id="status">Bấm bắt đầu để web tự bốc một cụm từ ngẫu nhiên!</div>
  <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
  <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
  <div class="message" id="message" aria-live="polite"></div>
@@ -444,11 +467,12 @@ function botTurn(){
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
   $("botWord").textContent=choice;log("MÁY",choice);
-  $("status").textContent="Đến lượt bạn! Nối với tiếng: "+last;
+  $("openingTurn").textContent="Máy đã nối xong. Đến lượt bạn: nối bằng tiếng “"+last+"”.";
+  $("status").textContent="Đến lượt bạn! Hãy nối với tiếng: "+last;
   locked=false;update();$("answer").focus();
  },650);
 }
-function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);score++;streak++;say("Chuẩn rồi!");botTurn()}
+function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;say("Chuẩn rồi!");botTurn()}
 function chooseOpeningWord(){
  const words=playableWords();
  if(!words.length)return "";
@@ -466,23 +490,34 @@ function start(){
  $("overlay").classList.add("hidden");
  $("answer").disabled=false;$("answer").value="";
  $("answer").placeholder="Nhập cụm từ nối tiếp...";
- $("history").innerHTML="";$("youWord").textContent="Đang chờ lượt...";
- $("botWord").textContent="Đang chờ lượt...";say(""); 
+ $("history").innerHTML="";
+ $("youWord").textContent="Chờ lượt...";
+ $("botWord").textContent="Chờ lượt...";
+ $("openingWord").textContent="Đang bốc từ...";
+ $("openingTurn").textContent="Web đang chọn cụm từ và người trả lời...";
+ say("");
  const opening=chooseOpeningWord();
  if(!opening){
+  $("openingWord").textContent="Chưa có từ";
+  $("openingTurn").textContent="Kho từ chưa sẵn sàng";
   $("status").textContent="Kho từ chưa sẵn sàng. Hãy thử tải lại trang nhé.";
-  return;
+  started=false;return;
  }
+ $("openingWord").textContent=opening;
  used.add(norm(opening));last=lastWord(opening);
- log("TỪ GỐC",opening);
+ log("TỪ ĐỀ BÀI",opening);
  const playerFirst=Math.random()<0.5;
  if(playerFirst){
   locked=false;
-  $("status").textContent="Từ mở đầu: "+opening+". Đến lượt bạn nối với tiếng: "+last;
+  $("openingTurn").textContent="🎯 Bạn được chọn ngẫu nhiên để trả lời trước. Hãy nối với tiếng “"+last+"”.";
+  $("status").textContent="Đến lượt bạn trả lời cụm từ ngẫu nhiên!";
+  $("youWord").textContent="Đến lượt bạn!";
   $("answer").focus();
  }else{
   locked=true;
-  $("status").textContent="Từ mở đầu: "+opening+". Máy được chọn đi trước!";
+  $("openingTurn").textContent="🤖 Máy được chọn ngẫu nhiên để trả lời trước. Đang suy nghĩ...";
+  $("status").textContent="Máy đang trả lời cụm từ ngẫu nhiên...";
+  $("botWord").textContent="Đang suy nghĩ...";
  }
  update();
  if(!playerFirst)botTurn();
