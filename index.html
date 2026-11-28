@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nối Từ - Đấu Trí</title>
+<style>
+:root{--bg:#10152b;--panel:#1b2342;--panel2:#242e55;--text:#f4f6ff;--muted:#aab4d6;--cyan:#63e6e2;--pink:#ff78b7;--yellow:#ffd166;--green:#77e0a1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#26366c 0,transparent 35%),radial-gradient(circle at 90% 80%,#48295d 0,transparent 32%),var(--bg);font-family:system-ui,Segoe UI,sans-serif;color:var(--text);display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(900px,100%)}header{text-align:center;margin-bottom:18px}h1{font-size:clamp(30px,6vw,48px);margin:0;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));color:transparent;background-clip:text}header p{color:var(--muted);margin:6px 0}
+.card{background:linear-gradient(145deg,rgba(36,46,85,.96),rgba(23,30,59,.97));border:1px solid #46517c;border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 22px 70px #0007}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.pill{background:#121a35;border:1px solid #3c4b79;border-radius:99px;padding:8px 13px;color:var(--muted);font-size:14px}.pill b{color:var(--yellow)}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}.player{background:#151d39;border:1px solid #39466f;border-radius:18px;padding:16px;min-height:120px}.player.active{border-color:var(--cyan);box-shadow:0 0 0 2px #63e6e233}.name{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.word{font-size:clamp(20px,4vw,30px);font-weight:800;margin-top:12px;overflow-wrap:anywhere}.you .word{color:var(--cyan)}.bot .word{color:var(--pink)}
+.status{text-align:center;color:var(--muted);margin:18px 0 12px;min-height:24px}.turn{color:var(--yellow);font-weight:700}
+.history{height:160px;overflow:auto;background:#111831;border:1px solid #303d68;border-radius:16px;padding:12px;margin:14px 0}.entry{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #ffffff0c}.entry:last-child{border:0}.tag{font-size:11px;border-radius:7px;padding:3px 7px;background:#26345e;color:var(--muted);min-width:52px;text-align:center}.entry strong{overflow-wrap:anywhere}
+.controls{display:flex;gap:10px;margin-top:14px}.controls input{flex:1;min-width:0;background:#10172f;color:white;border:1px solid #53618f;border-radius:13px;padding:14px 15px;font-size:16px;outline:none}.controls input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e6e222}button{border:0;border-radius:13px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}.send{background:linear-gradient(90deg,#49d6d1,#7ce8b0);color:#102033}.secondary{background:#303d68;color:#eaf0ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hint{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}.message{min-height:24px;color:var(--yellow);font-size:14px;margin-top:10px}.overlay{position:fixed;inset:0;background:#080c1bdc;display:grid;place-items:center;padding:20px}.modal{max-width:440px;width:100%;text-align:center;background:#202a4d;border:1px solid #59658e;border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 8px;font-size:30px}.modal p{color:var(--muted);line-height:1.55}.modal button{margin-top:10px}.word-manager{margin-top:14px;background:#111831;border:1px solid #46517c;border-radius:16px;padding:14px}.manager-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.manager-head strong{color:var(--cyan)}.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.manager-box{background:#1b2342;border:1px solid #3c4b79;border-radius:12px;padding:12px;min-width:0}.manager-box h3{font-size:15px;margin:0 0 8px}.manager-box input{width:100%;min-width:0;background:#10172f;color:white;border:1px solid #53618f;border-radius:9px;padding:10px;font-size:14px;margin-bottom:8px}.manager-box button{width:100%;padding:10px;font-size:13px}.manager-note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:8px}.manager-status{font-size:13px;color:var(--yellow);margin-top:10px;min-height:18px}@media(max-width:480px){.manager-grid{grid-template-columns:1fr}}.hidden{display:none!important}
+@media(max-width:560px){.arena{grid-template-columns:1fr}.player{min-height:92px}.history{height:135px}.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.send{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p></header>
+<main class="card">
+ <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><span class="pill">🤖 Độ khó: <b>Ác mộng ☠️</b></span><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
+ <section class="arena">
+  <div class="player you active" id="youCard"><div class="name">🧑 Bạn</div><div class="word" id="youWord">Sẵn sàng chưa?</div></div>
+  <div class="player bot" id="botCard"><div class="name">🤖 Máy</div><div class="word" id="botWord">Đang chờ...</div></div>
+ </section>
+ <div class="status" id="status">Nhập cụm từ gồm đúng 2 tiếng để bắt đầu!</div>
+ <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
+ <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
+ <div class="message" id="message" aria-live="polite"></div>
+ <div class="actions"><button class="secondary" id="wordMenuBtn">⚙️ Quản lý từ</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
+ <section class="word-manager hidden" id="wordManager">
+  <div class="manager-head"><strong>🧰 QUẢN LÝ KHO TỪ</strong><button class="secondary" id="closeWordManager" style="padding:6px 10px">✕</button></div>
+  <div class="manager-grid">
+   <div class="manager-box"><h3>➕ Thêm từ</h3><input id="addWordInput" maxlength="50" placeholder="Ví dụ: trường lớp"><button class="send" id="addWordBtn">THÊM VÀO KHO</button><div class="manager-note">Từ được thêm sẽ lưu trên trình duyệt và có thể được máy sử dụng.</div></div>
+   <div class="manager-box"><h3>➖ Xóa từ</h3><input id="removeWordInput" maxlength="50" placeholder="Ví dụ: cây xanh"><button class="secondary" id="removeWordBtn">CHẶN TỪ NÀY</button><div class="manager-note">Máy sẽ không chọn cụm này nữa, kể cả khi từ có trong từ điển tải về.</div></div>
+  </div><div class="manager-status" id="managerStatus" aria-live="polite"></div>
+ </section>
+ <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
+</main>
+</div>
+<div class="overlay" id="overlay"><div class="modal"><h2>🔗 Sẵn sàng nối từ?</h2><p>Bạn đi trước! Hãy nhập một cụm từ tiếng Việt gồm đúng 2 tiếng. Sau đó máy sẽ tìm cách nối tiếp.</p><button class="send" id="start">BẮT ĐẦU CHƠI</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLocaleLowerCase("vi").trim().normalize("NFC").replace(/\s+/g," ");
+const bank=[
+"bạn bè","bè bạn","bạn học","học sinh","sinh nhật","nhật ký","ký tên","tên tuổi","tuổi thơ","thơ ca","ca hát","hát hò","hò reo","reo vui","vui vẻ","vẻ đẹp","đẹp đẽ","đẽo gọt","gọt giũa","giũa móng","móng tay","tay chân","chân thành","thành công","công việc","việc làm","làm bài","bài học","học hành","hành động","động vật","vật nuôi","nuôi dưỡng","dưỡng sức","sức khỏe","khỏe mạnh","mạnh mẽ","mẽ ngoài","ngoài trời","trời xanh","xanh lá","lá cây","cây cối","cối xay","xay bột","bột mì","mì gói","gói quà","quà tặng","tặng phẩm","phẩm chất","chất lượng","lượng mưa","mưa rào","rào chắn","chắn gió","gió mùa","mùa hè","hè phố","phố cổ","cổ tích","tích cực","cực kỳ","kỳ nghỉ","nghỉ ngơi","ngơi nghỉ","nghỉ học","học tập","tập thể","thể thao","thao trường","trường học","học đường","đường phố","phố xá","xá lợi","lợi ích","ích lợi","lợi thế","thế giới","giới thiệu","thiệu dụng","dụng cụ","cụ thể","thể hiện","hiện đại","đại dương","dương cầm","cầm tay","tay áo","áo dài","dài lâu","lâu đời","đời sống","sống động","động cơ","cơ thể","thể dục","dục vọng","vọng tưởng","tưởng tượng","tượng đài","đài phát thanh","thanh âm","âm nhạc","nhạc sĩ","sĩ tử","tử tế","tế nhị","nhịp nhàng","nhàng nhàng","nhà cửa","cửa sổ","sổ sách","sách vở","vở bài tập","tập viết","viết lách","lách cách","cách làm","làm việc","việc nhà","nhà bếp","bếp lửa","lửa trại","trại hè","hè đến","đến nơi","nơi chốn","chốn quê","quê hương","hương thơm","thơm ngon","ngon miệng","miệng cười","cười đùa","đùa vui","vui chơi","chơi đùa","đùa nghịch","nghịch ngợm","ngợm nghĩnh"
+];
+
+// Kho từ tự biên soạn mở rộng (không sao chép hàng loạt dữ liệu riêng của Dự án S).
+const extraWords = `
+tủ lạnh;lạnh lùng;tủ sách;sách giáo; tủ áo;áo quần;tủ bếp;bếp ga;tủ kính;kính mắt;tủ thuốc;thuốc men;
+bạn thân;thân thiện;thiện chí;chí hướng;hướng dẫn;dẫn đường;đường làng;làng nghề
+mái nhà;nhà mới;mới lạ;lạ lẫm;dự định;định hướng;hướng đi;đi đứng;đứng đắn;đắn đo
+bình minh;minh mẫn;cán cân;cân bằng;bằng phẳng;phẳng lặng;lặng yên;yên bình;bình an;an toàn
+cơn mưa;mưa lớn;lớn lao;lao động;động lực;lực lượng;lượng sức;sức mạnh;mạnh khỏe;khỏe khoắn
+mái tóc;tóc dài;dài ngắn;ngắn ngủi;ngủ ngon;ngon lành;lành mạnh;mạnh dạn;dạn dĩ;dĩ nhiên
+trái cây;cây ăn quả;quả cam;cam sành;sành điệu;điệu bộ;bộ dạng;dạng người;người thân;thân thuộc
+bánh mì;mì chính;chính tả;tả cảnh;cảnh đẹp;đẹp đẽ;đẽo gọt;gọt trái cây;cây trái;trái ngọt
+bánh chưng;chưng bày;bày biện;biện pháp;pháp luật;luật pháp;pháp lý;lý thuyết;thuyết trình;trình bày
+bánh ngọt;ngọt lịm;lịm tim;tim mạch;mạch máu;máu đỏ;đỏ tươi;tươi cười;cười nói;nói chuyện
+nước uống;uống trà;trà xanh;xanh mát;mát lạnh;lạnh lẽo;lẽ phải;phải trái;trái tim;tim đập
+nước suối;suối mát;mát mẻ;mẻ lưới;lưới cá;cá biển;biển đảo;đảo xa;xa xôi;xôi gấc
+cơm rang;rang muối;muối biển;biển rộng;rộng rãi;rãi rác;rác thải;thải loại;loại bỏ;bỏ đi
+rau xanh;xanh non;non nớt;nớt tay;tay nghề;nghề nghiệp;nghiệp vụ;vụ mùa;mùa màng;màng nhện
+hoa sen;sen đá;đá quý;quý giá;giá trị;trị giá;giá cả;cả nước;nước nhà;nhà nước
+hoa mai;mai mốt;mốt thời trang;trang phục;phục sức;sức sống;sống khỏe;khỏe mạnh;mạnh mẽ;mẽ ngoài
+cây tre;tre già;già nua;nua nịu;níu kéo;kéo co;co giãn;giãn cách;cách biệt;biệt lập
+lá non;non cao;cao vút;vút bay;bay lượn;lượn vòng;vòng tròn;tròn trịa;địa cầu;cầu vồng
+mây trắng;trắng xóa;xóa nhòa;nhòa mắt;mắt sáng;sáng suốt;suốt ngày;ngày đêm;đêm tối;tối tăm
+ánh sáng;sáng kiến;kiến thức;thức tỉnh;tỉnh táo;táo bạo;bạo dạn;dạn dĩ;dĩ vãng;vãng lai
+gió biển;biển khơi;khơi nguồn;nguồn gốc;gốc rễ;rễ cây;cây cỏ;cỏ xanh;xanh rờn;rờn rợn
+núi non;non nước;nước uống;uống nước;nước mưa;mưa nắng;nắng mai;mai sau;sau này;này nọ
+sân trường;trường đời;đời thường;thường thức;thức ăn;ăn sáng;sáng sớm;sớm tinh mơ;mơ màng;màng tang
+lớp trưởng;trưởng nhóm;nhóm bạn;bạn bè;bè bạn;bạn học;học nhóm;nhóm học;học tập;tập trung
+bài kiểm tra;tra cứu;cứu hộ;hộ gia đình;đình công;công nhân;nhân viên;viên chức;chức vụ;vụ việc
+giờ ra chơi;chơi thể thao;thao tác;tác giả;giả thuyết;thuyết phục;phục hồi;hồi tưởng;tưởng nhớ;nhớ nhung
+đọc hiểu;hiểu biết;biết ơn;ơn nghĩa;nghĩa tình;tình cảm;cảm xúc;xúc động;động viên;viên mãn
+lòng tốt;tốt bụng;bụng đói;đói bụng;bụng dạ;dạ dày;dày công;công sức;sức lực;lực học
+niềm vui;vui sướng;sướng vui;vui vẻ;vẻ vang;vang vọng;vọng cổ;cổ truyền;truyền thống;thống nhất
+nỗi buồn;buồn bã;bã trầu;trầu cau;cau có;có ích;ích lợi;lợi ích;ích kỷ;kỷ luật
+tình bạn;bạn tốt;tốt lành;lành lặn;lặn biển;biển cả;cả gan;gan dạ;dạ hội;hội họp
+gia sư;sư phạm;phạm vi;vi mô;mô hình;hình học;học liệu;liệu trình;trình tự;tự học
+máy chủ;chủ đề;đề tài;tài liệu;liệu pháp;pháp nhân;nhân loại;loại hình;hình thức;thức tỉnh
+mạng xã hội;hội viên;viên ngọc;ngọc trai;trai trẻ;trẻ nhỏ;nhỏ nhắn;nhắn tin;tin nhắn;nhắn gửi
+tin tức;tức giận;giận dữ;dữ liệu;liệu cơm; cơm nhà;nhà ăn;ăn uống;uống thuốc;thuốc bổ
+điện năng;năng lượng;lượng tử;tử số;số lượng;lượng giác;giác quan;quan sát;sát sao;sao chép
+đường ray;ray rứt;rứt tóc;tóc tai;tai nghe;nghe nhìn;nhìn nhận;nhận xét;xét xử;xử lý
+xe khách;khách sạn;sạn cát;cát trắng;trắng đen;đen trắng;trắng tinh;tinh khiết;khiết tịnh;tịnh tâm
+bến xe;xe tải;tải trọng;trọng lượng;lượng mưa;mưa đá;đá lạnh;lạnh giá;giá rét;rét buốt
+sức ép;ép buộc;buộc dây;dây thừng;thừng chão;chão chuộc;chuộc lỗi;lỗi lầm;lầm lỡ;lỡ lời
+thời gian;gian nan;nan giải;giải đáp;đáp lời;lời nói;nói năng;năng lực;lực sĩ;sĩ quan
+ngày nghỉ;nghỉ phép;phép tính;tính nhẩm;nhẩm tính;tính cách;cách nghĩ;nghĩ ngợi;ngợi ca;ca ngợi
+buổi học;học phí;phí phạm;phạm lỗi;lỗi sai;sai sót;sót lại;lại gần;gần gũi;gũi thân
+mùa xuân;xuân xanh;xanh biếc;biếc xanh;xanh rì;rì rào;rào rạt;rạt rào;rào cản;cản trở
+mùa thu;thu hoạch;hoạch định;định mức;mức độ;độ cao;cao điểm;điểm đến;đến lượt;lượt đi
+mùa đông;đông đúc;đúc kết;kết quả;quả nhiên;nhiên liệu;liệu pháp;pháp đình;đình chỉ;chỉ dẫn
+mùa hè;hè thu;thu đông;đông xuân;xuân hạ;hạ chí;chí tuyến;tuyến đường;đường bộ;bộ hành
+bầu trời;trời quang;quang đãng;đãng trí;trí nhớ;nhớ đời;đời người;người lớn;lớn tuổi;tuổi trẻ
+sinh hoạt;hoạt động;động tác;tác phẩm;phẩm màu;màu nước;nước màu;màu mè;mè xửng;xửng sốt
+thành phố;phố thị;thị trấn;trấn an;an ninh;ninh bình;bình luận;luận văn;văn bản;bản tin
+quê hương;hương vị;vị ngọt;ngọt bùi;bùi ngùi;ngùi ngùi;ngùi nhớ;nhớ nhà;nhà quê;quê mùa
+lịch sử;sử sách;sách sử;sử dụng;dụng tâm;tâm hồn;hồn nhiên;nhiên hậu;hậu phương;phương hướng
+nghệ thuật;thuật ngữ;ngữ pháp;pháp âm;âm điệu;điệu nhạc;nhạc cụ;cụ già;già trẻ;trẻ thơ
+thể thao;thao luyện;luyện tập;tập luyện;luyện chữ;chữ đẹp;đẹp lòng;lòng người;người xem;xem xét
+sức khỏe;khỏe khoắn;khoắn tay;tay chân;chân tay;tay nghề;nghề mộc;mộc mạc;mạc nhiên;nhiên liệu
+bảo vệ;vệ sinh;sinh thái;thái độ;độ lượng;lượng thứ;thứ tự;tự nhiên;nhiên liệu;liệu dùng
+`
+bank.push(...extraWords.split(";").map(norm).filter(w => w && w.split(" ").length >= 2));
+bank.splice(0, bank.length, ...new Set(bank.map(norm).filter(w => w.split(" ").length === 2)));
+
+let used=new Set(), score=0, streak=0, last="", started=false, locked=false;
+const first=s=>norm(s).split(" ")[0], lastWord=s=>norm(s).split(" ").at(-1);
+let wordIndex = new Map();
+const CUSTOM_ADD_KEY="noi-tu-custom-added-v1", BLOCKED_KEY="noi-tu-custom-blocked-v1";
+const readSavedSet=key=>{try{return new Set(JSON.parse(localStorage.getItem(key)||"[]").map(norm));}catch(e){return new Set();}};
+let customAdded=readSavedSet(CUSTOM_ADD_KEY), blockedWords=readSavedSet(BLOCKED_KEY);
+function saveWordOverrides(){try{localStorage.setItem(CUSTOM_ADD_KEY,JSON.stringify([...customAdded]));localStorage.setItem(BLOCKED_KEY,JSON.stringify([...blockedWords]));}catch(e){say("Không lưu được do bộ nhớ trình duyệt bị đầy hoặc bị chặn.");}}
+function playableWords(){return [...new Set([...bank,...customAdded])].filter(w=>w.split(" ").length===2&&!blockedWords.has(norm(w)));}
+function rebuildWordIndex(){
+ wordIndex = new Map();
+ for(const w of playableWords()){const k=first(w);if(!wordIndex.has(k))wordIndex.set(k,[]);wordIndex.get(k).push(w)}
+}
+rebuildWordIndex();
+
+// Nạp Viet74K một lần, lọc các mục gồm đúng hai tiếng rồi lưu vào trình duyệt.
+// Sau khi lưu thành công, các lần chơi tiếp theo có thể dùng kho đã lưu mà không cần mạng.
+const DICT_CACHE_KEY = "noi-tu-viet74k-two-syllables-v1";
+async function loadViet74K(){
+ const status=$("dictStatus");
+ const addWords=(items)=>{
+  const seen=new Set(bank.map(norm)); let added=0;
+  for(const raw of items){
+   const w=norm(raw);
+   if(!w || w.split(" ").length!==2 || !/^\p{L}+ \p{L}+$/u.test(w) || seen.has(w)) continue;
+   seen.add(w); bank.push(w); added++;
+  }
+  rebuildWordIndex(); return added;
+ };
+ try{
+  const cached=localStorage.getItem(DICT_CACHE_KEY);
+  if(cached){
+   const items=JSON.parse(cached);
+   const added=addWords(items);
+   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)`;
+   status.title=`Đã thêm ${added.toLocaleString("vi-VN")} cụm từ từ kho Viet74K đã lưu.`;
+   return;
+  }
+ }catch(e){ /* Nếu bộ nhớ trình duyệt lỗi, thử tải nguồn công khai. */ }
+ status.textContent="📚 Đang nạp Viet74K...";
+ const urls=[
+  "https://cdn.jsdelivr.net/gh/duyet/vietnamese-wordlist@master/Viet74K.txt",
+  "https://raw.githubusercontent.com/duyet/vietnamese-wordlist/master/Viet74K.txt"
+ ];
+ for(const url of urls){
+  try{
+   const response=await fetch(url,{cache:"force-cache"});
+   if(!response.ok) throw new Error("HTTP "+response.status);
+   const text=await response.text();
+   const items=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x && x.split(/\s+/).length===2);
+   const cleaned=[...new Set(items.map(norm).filter(w=>/^\p{L}+ \p{L}+$/u.test(w)))];
+   const added=addWords(cleaned);
+   try{localStorage.setItem(DICT_CACHE_KEY,JSON.stringify(cleaned));}catch(e){
+    status.textContent=`📚 Đã nạp ${bank.length.toLocaleString("vi-VN")} cụm (chưa lưu được)`;
+    return;
+   }
+   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
+   status.title=`Đã thêm ${added.toLocaleString("vi-VN")} cụm từ từ Viet74K. Nguồn: duyet/vietnamese-wordlist.`;
+   return;
+  }catch(e){ /* Thử URL dự phòng. */ }
+ }
+ status.textContent="📚 Kho từ: bản tích hợp sẵn";
+ status.title="Không tải được Viet74K. Game vẫn chơi bằng kho từ có sẵn.";
+}
+async function loadUnderthesea(){
+ const status=$("dictStatus");
+ const CACHE_KEY="noi-tu-underthesea-dictionary-two-syllables-v1";
+ const urls=[
+  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/hongocduc/words.txt",
+  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/tudientv/words.txt",
+  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/wiktionary/words.txt"
+ ];
+ const parseJsonLines=raw=>raw.split(/\r?\n/).map(line=>{
+  if(!line.trim()) return "";
+  try{const item=JSON.parse(line);return typeof item==="string"?item:(item.text||"");}
+  catch(e){return line.trim();}
+ }).map(norm).filter(w=>w && w.split(" ").length===2 && /^\p{L}+ \p{L}+$/u.test(w));
+ try{
+  const cached=localStorage.getItem(CACHE_KEY);
+  if(cached){
+   const added=addUndertheseaWords(JSON.parse(cached));
+   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)`;
+   status.title=`Underthesea đã bổ sung ${added.toLocaleString("vi-VN")} cụm.`;
+   return;
+  }
+ }catch(e){}
+ status.textContent="📚 Đang nạp Underthesea...";
+ const all=[];
+ for(const url of urls){
+  try{
+   const response=await fetch(url,{cache:"force-cache"});
+   if(!response.ok) throw new Error("HTTP "+response.status);
+   all.push(...parseJsonLines(await response.text()));
+  }catch(e){}
+ }
+ const cleaned=[...new Set(all)];
+ if(!cleaned.length){
+  status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
+  status.title="Không tải được Underthesea. Game vẫn dùng kho từ hiện có.";
+  return;
+ }
+ const added=addUndertheseaWords(cleaned);
+ try{localStorage.setItem(CACHE_KEY,JSON.stringify(cleaned));}catch(e){}
+ status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
+ status.title=`Underthesea: đã thêm ${added.toLocaleString("vi-VN")} cụm gồm đúng 2 tiếng.`;
+}
+function addUndertheseaWords(items){
+ const seen=new Set(bank.map(norm));let added=0;
+ for(const raw of items){
+  const w=norm(raw);
+  if(!w||w.split(" ").length!==2||!/^[\p{L}]+ [\p{L}]+$/u.test(w)||seen.has(w))continue;
+  seen.add(w);bank.push(w);added++;
+ }
+ rebuildWordIndex();return added;
+}
+loadViet74K().then(loadUnderthesea);
+function log(who,word){const e=document.createElement("div");e.className="entry";const t=document.createElement("span");t.className="tag";t.textContent=who;const b=document.createElement("strong");b.textContent=word;e.append(t,b);$("history").append(e);$("history").scrollTop=$("history").scrollHeight}
+function say(t){$("message").textContent=t}
+function update(){ $("score").textContent=score;$("streak").textContent=streak;$("youCard").classList.toggle("active",!locked);$("botCard").classList.toggle("active",locked)}
+function candidates(key){return (wordIndex.get(norm(key))||[]).filter(w=>!used.has(norm(w))&&!blockedWords.has(norm(w)))}
+// Đếm số đường nối mà người chơi có thể dùng sau khi máy chọn một cụm.
+function nextMoveCount(phrase){
+ const ending=lastWord(phrase);
+ return candidates(ending).filter(w=>norm(w)!==norm(phrase)).length;
+}
+function botTurn(){locked=true;update();$("status").innerHTML='🤖 Máy đang suy nghĩ<span class="turn">...</span>';setTimeout(()=>{
+ let opts=candidates(last); if(!opts.length){$("botWord").textContent="BÍ TỪ!";$("status").textContent="Máy không còn từ để nối — bạn thắng ván này! 🎉";say("Chiến thắng! Bấm Chơi lại để đấu tiếp nhé.");score++;locked=true;$("answer").disabled=true;update();return}
+ // Chế độ Ác mộng: ưu tiên cụm có ít đường nối tiếp nhất cho người chơi.
+ const scored=opts.map(w=>({word:w,ways:nextMoveCount(w)}));
+ const fewest=Math.min(...scored.map(x=>x.ways));
+ const hardest=scored.filter(x=>x.ways===fewest);
+ const choice=hardest[Math.floor(Math.random()*hardest.length)].word;
+ used.add(norm(choice));last=lastWord(choice);$("botWord").textContent=choice;log("MÁY",choice);$("status").textContent="Đến lượt bạn! Nối với tiếng: "+last;locked=false;update();$("answer").focus();
+ },650)}
+function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);score++;streak++;say("Chuẩn rồi!");botTurn()}
+function start(){started=true;$("overlay").classList.add("hidden");$("answer").focus();$("status").textContent="Bạn đi trước — hãy nhập một cụm từ bất kỳ!";$("answer").disabled=false}
+function restart(){used.clear();score=0;streak=0;last="";locked=false;started=true;$("answer").disabled=false;$("answer").placeholder="Ví dụ: học sinh...";$("history").innerHTML="";$("youWord").textContent="Sẵn sàng!";$("botWord").textContent="Đang chờ...";$("status").textContent="Bạn đi trước — hãy nhập một cụm từ bất kỳ!";say("");update();$("answer").value="";$("answer").focus()}
+$("wordMenuBtn").onclick=()=>{$("wordManager").classList.toggle("hidden");if(!$ ("wordManager").classList.contains("hidden"))$("addWordInput").focus();};
+$("closeWordManager").onclick=()=>$("wordManager").classList.add("hidden");
+function validManagedWord(raw){const w=norm(raw);return w.split(" ").length===2&&/^\p{L}+ \p{L}+$/u.test(w)?w:"";}
+function refreshWordCount(){const n=playableWords().length;$("dictStatus").textContent=`📚 Kho từ: ${n.toLocaleString("vi-VN")} cụm`}
+function addManagedWord(){const w=validManagedWord($("addWordInput").value);if(!w){$("managerStatus").textContent="Hãy nhập cụm gồm đúng 2 tiếng, ví dụ: trường lớp.";return;}if(customAdded.has(w)&&!blockedWords.has(w)){ $("managerStatus").textContent="Từ này đã có trong kho tự thêm rồi.";return;}blockedWords.delete(w);customAdded.add(w);saveWordOverrides();rebuildWordIndex();$("addWordInput").value="";$("managerStatus").textContent=`Đã thêm “${w}”. Máy có thể dùng từ này khi nối.`;refreshWordCount();}
+function removeManagedWord(){const w=validManagedWord($("removeWordInput").value);if(!w){$("managerStatus").textContent="Hãy nhập cụm gồm đúng 2 tiếng, ví dụ: cây xanh.";return;}if(blockedWords.has(w)){ $("managerStatus").textContent=`“${w}” đã nằm trong danh sách chặn rồi.`;return;}blockedWords.add(w);customAdded.delete(w);saveWordOverrides();rebuildWordIndex();$("removeWordInput").value="";$("managerStatus").textContent=`Đã chặn “${w}”. Máy sẽ không chọn cụm này nữa.`;refreshWordCount();}
+$("addWordBtn").onclick=addManagedWord;$("removeWordBtn").onclick=removeManagedWord;
+$("addWordInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManagedWord()});$("removeWordInput").addEventListener("keydown",e=>{if(e.key==="Enter")removeManagedWord()});
+$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("restart").onclick=restart;
+$("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
+$("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
+
+</script>
+</body>
+</html>
