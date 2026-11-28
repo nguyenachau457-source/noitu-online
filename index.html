@@ -225,7 +225,7 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
  <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
  <div class="message" id="message" aria-live="polite"></div>
- <div class="actions"><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
+ <div class="actions"><button class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
@@ -531,7 +531,7 @@ document.querySelectorAll(".difficulty-btn").forEach(btn=>{
   say(labels[currentDifficulty]);
  });
 });
-$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("restart").onclick=restart;
+$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("startGameBtn").onclick=start;$("restart").onclick=restart;
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
 
