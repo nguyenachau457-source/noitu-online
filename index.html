@@ -224,20 +224,32 @@ button:active{transform:translateY(0) scale(.98)}
  .actions #startGameBtn{grid-column:1 / -1;justify-self:center}
 }
 
+
+.profile-input{
+ display:block;width:100%;margin:14px 0 8px;padding:14px 15px;
+ border:1px solid rgba(135,169,220,.35);border-radius:13px;
+ background:rgba(7,15,33,.82);color:#f5f8ff;font-size:16px;outline:none;
+}
+.profile-input::placeholder{color:#7789aa}
+.profile-input:focus{border-color:#69e9df;box-shadow:0 0 0 3px rgba(99,230,226,.13)}
+.profile-error{min-height:20px;margin:0 0 5px;color:#ff9aa9;font-size:13px}
+#saveProfileBtn,#start{min-width:190px}
+#changeProfileName{margin-left:8px}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
 <main class="card">
- <div class="top"><span class="pill">⭐ Điểm của bạn: <b id="score">0</b></span><span class="pill">🔥 Chuỗi hiện tại: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn active" data-difficulty="easy" aria-pressed="true" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải" aria-pressed="false">Vừa</button><button type="button" class="difficulty-btn" data-difficulty="hard" title="Máy chọn từ có ít đường nối tiếp nhất" aria-pressed="false">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
+ <div class="top"><span class="pill">🧩 Lượt nối: <b id="score">0</b></span><span class="pill">🏆 Điểm tích lũy: <b id="totalPoints">0</b></span><span class="pill">🥇 Thắng: <b id="totalWins">0</b></span><span class="pill">🔥 Chuỗi: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn active" data-difficulty="easy" aria-pressed="true" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải" aria-pressed="false">Vừa</button><button type="button" class="difficulty-btn" data-difficulty="hard" title="Máy chọn từ có ít đường nối tiếp nhất" aria-pressed="false">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
  <section class="opening-box" id="openingBox">
   <div class="opening-kicker">🎲 CỤM TỪ NGẪU NHIÊN</div>
   <div class="opening-word" id="openingWord">Chờ bốc từ...</div>
   <div class="opening-turn" id="openingTurn">Bấm “Bắt đầu chơi” để web chọn từ và người trả lời</div>
  </section>
  <section class="arena">
-  <div class="player you" id="youCard"><div class="name">🧑 BẠN</div><div class="word" id="youWord">Chờ lượt...</div></div>
+  <div class="player you" id="youCard"><div class="name" id="playerDisplayName">🧑 BẠN</div><div class="word" id="youWord">Chờ lượt...</div></div>
   <div class="player bot" id="botCard"><div class="name">🤖 MÁY</div><div class="word" id="botWord">Chờ lượt...</div></div>
  </section>
  <div class="status" id="status">Bấm bắt đầu để web tự bốc một cụm từ ngẫu nhiên!</div>
@@ -249,7 +261,21 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
-<div class="overlay" id="overlay"><div class="modal"><h2>🔗 Sẵn sàng nối từ?</h2><p>Bấm bắt đầu để game bốc ngẫu nhiên một cụm từ gồm 2 tiếng. Sau đó game sẽ chọn ngẫu nhiên bạn hoặc máy đi trước!</p><button class="send" id="start">BẮT ĐẦU CHƠI</button></div></div>
+<div class="overlay" id="overlay">
+ <div class="modal" id="welcomePanel">
+  <h2>👋 Chào mừng đến Nối Từ!</h2>
+  <p>Đặt tên người chơi của bạn. Tên và thành tích sẽ được lưu trên trình duyệt này để lần sau tiếp tục.</p>
+  <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
+  <div class="profile-error" id="profileError" aria-live="polite"></div>
+  <button class="send" id="saveProfileBtn">LƯU TÊN</button>
+ </div>
+ <div class="modal hidden" id="readyPanel">
+  <h2 id="welcomeTitle">🔗 Sẵn sàng nối từ?</h2>
+  <p id="profileSummary">Tên và thành tích đã được lưu trên trình duyệt này.</p>
+  <button class="send" id="start">BẮT ĐẦU CHƠI</button>
+  <button class="secondary" id="changeProfileName">ĐỔI TÊN</button>
+ </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLocaleLowerCase("vi").trim().normalize("NFC").replace(/\s+/g," ");
@@ -320,6 +346,70 @@ bank.push(...extraWords.split(";").map(norm).filter(w => w && w.split(" ").lengt
 bank.splice(0, bank.length, ...new Set(bank.map(norm).filter(w => w.split(" ").length === 2)));
 
 let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="easy", botTimer=null;
+
+const PROFILE_KEY="noitu-player-profile-v1";
+function loadPlayerProfile(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+  if(!saved||typeof saved.name!=="string"||!saved.name.trim())return null;
+  const number=value=>Math.max(0,Math.floor(Number(value)||0));
+  return {
+   name:saved.name.trim().slice(0,20),
+   points:number(saved.points),
+   wins:number(saved.wins),
+   gamesPlayed:number(saved.gamesPlayed),
+   totalMoves:number(saved.totalMoves),
+   bestStreak:number(saved.bestStreak),
+   difficulty:["easy","medium","hard"].includes(saved.difficulty)?saved.difficulty:"easy"
+  };
+ }catch(e){return null;}
+}
+let profile=loadPlayerProfile();
+if(profile)currentDifficulty=profile.difficulty;
+function savePlayerProfile(){
+ if(!profile)return false;
+ try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));return true;}
+ catch(e){return false;}
+}
+function updateProfileUI(){
+ if(!profile)return;
+ $("playerDisplayName").textContent="🧑 "+profile.name;
+ $("totalPoints").textContent=profile.points.toLocaleString("vi-VN");
+ $("totalWins").textContent=profile.wins.toLocaleString("vi-VN");
+ $("welcomeTitle").textContent="Chào mừng trở lại, "+profile.name+"!";
+ $("profileSummary").textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván đã chơi. Thành tích đã được lưu trên thiết bị này.";
+}
+function showReadyProfile(){
+ $("welcomePanel").classList.add("hidden");
+ $("readyPanel").classList.remove("hidden");
+}
+function saveProfileName(){
+ const name=$("profileNameInput").value.trim().replace(/[\\u0000-\\u001F\\u007F]/g,"").replace(/\\s+/g," ").slice(0,20);
+ if(!name){$("profileError").textContent="Bạn hãy nhập tên trước nhé!";return;}
+ if(!profile){
+  profile={name,points:0,wins:0,gamesPlayed:0,totalMoves:0,bestStreak:0,difficulty:currentDifficulty};
+ }else{
+  profile.name=name;
+ }
+ if(!savePlayerProfile()){
+  $("profileError").textContent="Không thể lưu tên. Hãy bật bộ nhớ trang web trong trình duyệt.";
+  return;
+ }
+ $("profileError").textContent="";
+ updateProfileUI();
+ showReadyProfile();
+}
+function initializePlayerProfile(){
+ if(profile){
+  updateProfileUI();
+  showReadyProfile();
+ }else{
+  $("welcomePanel").classList.remove("hidden");
+  $("readyPanel").classList.add("hidden");
+  $("profileNameInput").focus();
+ }
+}
+
 const first=s=>norm(s).split(" ")[0], lastWord=s=>norm(s).split(" ").at(-1);
 let wordIndex = new Map();
 const CUSTOM_ADD_KEY="noi-tu-custom-added-v1", BLOCKED_KEY="noi-tu-custom-blocked-v1";
@@ -481,7 +571,7 @@ function botTurn(){
    $("botWord").textContent="BÍ TỪ!";
    $("status").textContent="Máy không còn từ để nối — bạn thắng ván này! 🎉";
    say("Chiến thắng! Bấm Chơi lại để đấu tiếp nhé.");
-   score++;locked=true;$("answer").disabled=true;update();return;
+   profile.points+=10;profile.wins++;savePlayerProfile();updateProfileUI();$("openingTurn").textContent="🎉 "+profile.name+" thắng ván này! Được cộng 10 điểm.";say("Chiến thắng! Bạn nhận được +10 điểm. Tổng điểm: "+profile.points+".");locked=true;$("answer").disabled=true;update();return;
   }
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
@@ -491,7 +581,7 @@ function botTurn(){
   locked=false;update();$("answer").focus();
  },650);
 }
-function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;say("Chuẩn rồi!");botTurn()}
+function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;profile.totalMoves++;profile.bestStreak=Math.max(profile.bestStreak,streak);savePlayerProfile();updateProfileUI();say("Chuẩn rồi!");botTurn()}
 function chooseOpeningWord(){
  const words=playableWords();
  if(!words.length)return "";
@@ -522,6 +612,9 @@ function start(){
   $("status").textContent="Kho từ chưa sẵn sàng. Hãy thử tải lại trang nhé.";
   started=false;return;
  }
+ profile.gamesPlayed++;
+ profile.difficulty=currentDifficulty;
+ savePlayerProfile();updateProfileUI();
  $("openingWord").textContent=opening;
  used.add(norm(opening));last=lastWord(opening);
  log("TỪ ĐỀ BÀI",opening);
@@ -545,14 +638,17 @@ function restart(){start()}
 document.querySelectorAll(".difficulty-btn").forEach(btn=>{
  btn.addEventListener("click",()=>{
   currentDifficulty=btn.dataset.difficulty;
+  if(profile){profile.difficulty=currentDifficulty;savePlayerProfile();}
   update();
   const labels={easy:"Dễ — máy sẽ để lại nhiều cách nối hơn.",medium:"Vừa — máy chọn nước đi ở mức trung bình.",hard:"Khó — máy ưu tiên nước đi hiểm nhất."};
   say(labels[currentDifficulty]);
  });
 });
-$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("startGameBtn").onclick=start;$("restart").onclick=restart;
+$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("startGameBtn").onclick=start;$("restart").onclick=restart;$("saveProfileBtn").onclick=saveProfileName;$("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});$("changeProfileName").onclick=()=>{$("readyPanel").classList.add("hidden");$("welcomePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="";$("profileNameInput").focus()};
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
+initializePlayerProfile();
+update();
 
 </script>
 </body>
