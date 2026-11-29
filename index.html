@@ -369,6 +369,30 @@ bank.splice(0, bank.length, ...new Set(bank.map(norm).filter(w => w.split(" ").l
 let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="easy", botTimer=null, gameFinished=false;
 
 const PROFILE_KEY="noitu-player-profile-v1";
+const ACTIVE_MATCH_KEY="noitu-active-match-v1";
+let activeMatch=null, interruptedRecovery=null;
+async function recoverInterruptedMatch(){
+ if(interruptedRecovery)return interruptedRecovery;
+ interruptedRecovery=(async()=>{
+  let pending;
+  try{pending=JSON.parse(localStorage.getItem(ACTIVE_MATCH_KEY)||"null");}catch(e){pending=null;}
+  if(!pending||!pending.id)return;
+  const won=pending.status==="finishing"&&pending.won===true;
+  const response=await fetch("/api/match/finish",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:pending.id,won})});
+  if(!response.ok)throw new Error("Không thể khôi phục trận trước");
+  const result=await response.json();
+  if(pending.status!=="finishing"&&result.applied&&profile&&profile.name===pending.name){
+   const penalties={easy:-2,medium:-6,hard:-15};
+   const delta=penalties[pending.difficulty]??-2;
+   profile.points=Math.max(0,profile.points+delta);
+   savePlayerProfile();updateProfileUI();updateLeaderboardImmediately(profile.name,delta,false);
+   say("Bạn đã tải lại trang khi trận đấu chưa kết thúc. Trận trước được tính là thua ("+delta+" điểm).");
+  }
+  localStorage.removeItem(ACTIVE_MATCH_KEY);
+  if(activeMatch&&activeMatch.id===pending.id)activeMatch=null;
+ })().finally(()=>{interruptedRecovery=null;});
+ return interruptedRecovery;
+}
 function loadPlayerProfile(){
  try{
   const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
@@ -419,9 +443,15 @@ function finishGame(won){
  $("status").textContent=outcome+" Điểm thay đổi: "+sign+points+". Tổng điểm: "+profile.points+".";
  say(outcome+" "+sign+points+" điểm. Tổng điểm: "+profile.points+".");
  $("answer").disabled=true;locked=true;
- fetch("/api/result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profile.name,difficulty:currentDifficulty,won})})
-  .then(response=>{if(!response.ok)throw new Error("Không lưu được điểm online");return loadLeaderboard();})
-  .catch(()=>say(outcome+" "+sign+points+" điểm đã lưu trên thiết bị; bảng online có thể cập nhật chậm."));
+ const pending=activeMatch||(()=>{try{return JSON.parse(localStorage.getItem(ACTIVE_MATCH_KEY)||"null");}catch(e){return null;}})();
+ if(pending){
+  pending.status="finishing";pending.won=won;
+  try{localStorage.setItem(ACTIVE_MATCH_KEY,JSON.stringify(pending));}catch(e){}
+  fetch("/api/match/finish",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:pending.id,won})})
+   .then(response=>{if(!response.ok)throw new Error("Không lưu được điểm online");return response.json();})
+   .then(()=>{localStorage.removeItem(ACTIVE_MATCH_KEY);activeMatch=null;return loadLeaderboard();})
+   .catch(()=>say(outcome+" "+sign+points+" điểm đã lưu trên thiết bị; máy chủ sẽ đồng bộ lại khi tải trang."));
+ }else{say(outcome+" "+sign+points+" điểm. Không tìm thấy mã trận trên máy chủ.");}
 }
 function saveProfileName(){
  const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
@@ -440,7 +470,7 @@ function saveProfileName(){
  $("profileError").textContent=saved?"":"Không lưu được trên trình duyệt này, nhưng bạn vẫn có thể chơi.";
  updateProfileUI();
  try{
-  start();
+  await start();
  }catch(error){
   console.error("Lỗi khi bắt đầu game:",error);
   $("profileError").textContent="Game gặp lỗi khi khởi động. Hãy tải lại trang.";
@@ -639,7 +669,7 @@ function chooseOpeningWord(){
  // Chọn ngẫu nhiên trực tiếp từ kho từ; không phụ thuộc việc có bao nhiêu nhánh nối tiếp.
  return words[Math.floor(Math.random()*words.length)] || "";
 }
-function start(){
+async function start(){
  if(!profile){
   $("profilePanel").classList.remove("hidden");
   $("profileError").textContent="Nhập tên người chơi trước nhé.";
@@ -648,6 +678,15 @@ function start(){
   return;
  }
  if(botTimer)clearTimeout(botTimer);
+ started=false;locked=true;$("status").textContent="Đang kết nối máy chủ để tạo trận...";
+ try{
+  await recoverInterruptedMatch();
+  const response=await fetch("/api/match/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profile.name,difficulty:currentDifficulty})});
+  if(!response.ok)throw new Error("Không tạo được trận");
+  const data=await response.json();if(!data.matchId)throw new Error("Thiếu mã trận");
+  activeMatch={id:data.matchId,name:profile.name,difficulty:currentDifficulty,status:"active"};
+  localStorage.setItem(ACTIVE_MATCH_KEY,JSON.stringify(activeMatch));
+ }catch(error){console.error(error);$("status").textContent="Không kết nối được máy chủ. Hãy thử lại.";say("Chưa thể bắt đầu vì máy chủ chưa sẵn sàng.");locked=false;return;}
  used.clear();score=0;streak=0;last="";locked=false;gameFinished=false;started=true;
  $("profilePanel").classList.add("hidden");
  $("answer").disabled=false;$("answer").value="";
