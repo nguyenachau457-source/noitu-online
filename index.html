@@ -236,12 +236,42 @@ button:active{transform:translateY(0) scale(.98)}
 #saveProfileBtn,#start{min-width:190px}
 #changeProfileName{margin-left:8px}
 
+
+.profile-panel{
+ margin:0 0 18px;padding:16px 18px;text-align:center;
+ border:1px solid rgba(105,240,226,.25);border-radius:18px;
+ background:linear-gradient(140deg,rgba(11,27,53,.92),rgba(28,42,72,.88));
+ box-shadow:inset 0 1px rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.14);
+}
+.profile-panel.hidden{display:none!important}
+.profile-panel-title{font-size:12px;letter-spacing:1.8px;font-weight:900;color:#8deee3}
+.profile-panel p{margin:8px 0;color:#b9c8e4;font-size:13px;line-height:1.5}
+.profile-panel-controls{display:flex;justify-content:center;align-items:center;gap:10px;max-width:600px;margin:0 auto}
+.profile-input{
+ width:min(360px,100%);min-width:0;padding:13px 14px;border:1px solid rgba(135,169,220,.35);
+ border-radius:12px;background:rgba(7,15,33,.82);color:#f5f8ff;font-size:15px;outline:none;
+}
+.profile-input::placeholder{color:#7789aa}
+.profile-input:focus{border-color:#69e9df;box-shadow:0 0 0 3px rgba(99,230,226,.13)}
+.profile-error{min-height:18px;margin-top:7px;color:#ffb0bb;font-size:12px}
+#editNameBtn{font-size:12px}
+@media(max-width:560px){.profile-panel-controls{flex-direction:column}.profile-panel-controls .send{width:100%}.profile-input{width:100%}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
 <main class="card">
+ <section class="profile-panel" id="profilePanel">
+  <div class="profile-panel-title">👤 HỒ SƠ NGƯỜI CHƠI</div>
+  <p id="profileSummary">Nhập tên để lưu hồ sơ và bắt đầu chơi.</p>
+  <div class="profile-panel-controls">
+   <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
+   <button type="button" class="send" id="start">🎲 BẮT ĐẦU CHƠI</button>
+  </div>
+  <div class="profile-error" id="profileError" aria-live="polite"></div>
+ </section>
  <div class="top"><span class="pill">🧩 Lượt nối: <b id="score">0</b></span><span class="pill">🏆 Điểm tích lũy: <b id="totalPoints">0</b></span><span class="pill">🥇 Thắng: <b id="totalWins">0</b></span><span class="pill">🔥 Chuỗi: <b id="streak">0</b></span><div class="pill difficulty-pill"><span class="difficulty-label">🤖 Độ khó</span><div class="difficulty-options" role="group" aria-label="Chọn độ khó"><button type="button" class="difficulty-btn active" data-difficulty="easy" aria-pressed="true" title="Máy chọn từ dễ nối tiếp nhất">Dễ</button><button type="button" class="difficulty-btn" data-difficulty="medium" title="Máy chọn nước đi ở mức vừa phải" aria-pressed="false">Vừa</button><button type="button" class="difficulty-btn" data-difficulty="hard" title="Máy chọn từ có ít đường nối tiếp nhất" aria-pressed="false">Khó ☠️</button></div></div><span class="pill" id="dictStatus">📚 Kho từ: đang kiểm tra...</span></div>
  <section class="opening-box" id="openingBox">
   <div class="opening-kicker">🎲 CỤM TỪ NGẪU NHIÊN</div>
@@ -256,19 +286,10 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
  <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
  <div class="message" id="message" aria-live="polite"></div>
- <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
+ <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="editNameBtn" type="button">👤 Đổi tên</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
-</div>
-<div class="overlay" id="overlay">
- <div class="modal" id="welcomePanel">
-  <h2 id="welcomeTitle">👋 Chào mừng đến Nối Từ!</h2>
-  <p id="profileSummary">Nhập tên người chơi để lưu hồ sơ và bắt đầu.</p>
-  <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
-  <div class="profile-error" id="profileError" aria-live="polite"></div>
-  <button type="button" class="send" id="start">🎲 BẮT ĐẦU CHƠI</button>
- </div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -398,16 +419,14 @@ function saveProfileName(){
  }catch(error){
   console.error("Lỗi khi bắt đầu game:",error);
   $("profileError").textContent="Game gặp lỗi khi khởi động. Hãy tải lại trang.";
-  $("overlay").classList.remove("hidden");
+  $("profilePanel").classList.remove("hidden");
  }
 }
 function initializePlayerProfile(){
- $("overlay").classList.remove("hidden");
- $("welcomePanel").classList.remove("hidden");
+ $("profilePanel").classList.remove("hidden");
  $("profileNameInput").value=profile?profile.name:"";
  $("profileError").textContent="";
  if(profile)updateProfileUI();
- $("profileNameInput").focus();
 }
 
 const first=s=>norm(s).split(" ")[0], lastWord=s=>norm(s).split(" ").at(-1);
@@ -594,16 +613,15 @@ function chooseOpeningWord(){
 }
 function start(){
  if(!profile){
-  $("overlay").classList.remove("hidden");
-  $("welcomePanel").classList.remove("hidden");
-  $("readyPanel").classList.add("hidden");
-  $("profileError").textContent="Hãy lưu tên người chơi trước khi bắt đầu nhé.";
+  $("profilePanel").classList.remove("hidden");
+  $("profileError").textContent="Nhập tên người chơi trước nhé.";
   $("profileNameInput").focus();
+  started=false;
   return;
  }
  if(botTimer)clearTimeout(botTimer);
  used.clear();score=0;streak=0;last="";locked=false;started=true;
- $("overlay").classList.add("hidden");
+ $("profilePanel").classList.add("hidden");
  $("answer").disabled=false;$("answer").value="";
  $("answer").placeholder="Nhập cụm từ nối tiếp...";
  $("history").innerHTML="";
@@ -676,6 +694,7 @@ function guardedStart(){
 $("start").addEventListener("click",function(event){event.preventDefault();saveProfileName();});
 $("startGameBtn").onclick=guardedStart;
 $("restart").onclick=guardedStart;
+$("editNameBtn").onclick=()=>{$("profilePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="Chỉnh tên rồi bấm BẮT ĐẦU CHƠI để tiếp tục.";};
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
