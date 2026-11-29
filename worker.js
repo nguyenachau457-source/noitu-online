@@ -31,6 +31,7 @@ export default {
     const newName = String(body.newName || "").trim().replace(/\\s+/g, " ").slice(0, 20);
     if (!oldName || !newName) return Response.json({ error: "Tên không hợp lệ." }, { status: 400 });
     if (oldName === newName) return Response.json({ ok: true, renamed: false });
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS match_sessions (match_id TEXT PRIMARY KEY, name TEXT NOT NULL, difficulty TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, finished_at TEXT)").run();
     const existing = await env.DB.prepare("SELECT name FROM players WHERE name = ?").bind(newName).first();
     if (existing) return Response.json({ error: "Tên này đã có người sử dụng. Hãy chọn tên khác." }, { status: 409 });
     await env.DB.batch([
