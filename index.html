@@ -263,17 +263,11 @@ button:active{transform:translateY(0) scale(.98)}
 </div>
 <div class="overlay" id="overlay">
  <div class="modal" id="welcomePanel">
-  <h2>👋 Chào mừng đến Nối Từ!</h2>
-  <p>Đặt tên người chơi của bạn. Tên và thành tích sẽ được lưu trên trình duyệt này để lần sau tiếp tục.</p>
+  <h2 id="welcomeTitle">👋 Chào mừng đến Nối Từ!</h2>
+  <p id="profileSummary">Nhập tên người chơi để lưu hồ sơ và bắt đầu.</p>
   <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
   <div class="profile-error" id="profileError" aria-live="polite"></div>
-  <button class="send" id="saveProfileBtn">🎲 BẮT ĐẦU CHƠI</button>
- </div>
- <div class="modal hidden" id="readyPanel">
-  <h2 id="welcomeTitle">🔗 Sẵn sàng nối từ?</h2>
-  <p id="profileSummary">Tên và thành tích đã được lưu trên trình duyệt này.</p>
-  <button class="send" id="start">BẮT ĐẦU CHƠI</button>
-  <button class="secondary" id="changeProfileName">ĐỔI TÊN</button>
+  <button class="send" id="start">🎲 BẮT ĐẦU CHƠI</button>
  </div>
 </div>
 <script>
@@ -400,14 +394,12 @@ function saveProfileName(){
  start();
 }
 function initializePlayerProfile(){
- if(profile){
-  updateProfileUI();
-  showReadyProfile();
- }else{
-  $("welcomePanel").classList.remove("hidden");
-  $("readyPanel").classList.add("hidden");
-  $("profileNameInput").focus();
- }
+ $("overlay").classList.remove("hidden");
+ $("welcomePanel").classList.remove("hidden");
+ $("profileNameInput").value=profile?profile.name:"";
+ $("profileError").textContent="";
+ if(profile)updateProfileUI();
+ $("profileNameInput").focus();
 }
 
 const first=s=>norm(s).split(" ")[0], lastWord=s=>norm(s).split(" ").at(-1);
@@ -657,46 +649,31 @@ document.querySelectorAll(".difficulty-btn").forEach(btn=>{
   say(labels[currentDifficulty]);
  });
 });
-$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("send").onclick=submit;
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
 function guardedStart(){
  try{
-  if(!profile){$("welcomePanel").classList.remove("hidden");$("readyPanel").classList.add("hidden");$("profileError").textContent="Nhập tên người chơi trước nhé.";$("profileNameInput").focus();return;}
+  if(!profile){
+   $("overlay").classList.remove("hidden");
+   $("profileError").textContent="Nhập tên người chơi trước nhé.";
+   $("profileNameInput").focus();
+   return;
+  }
   start();
  }catch(error){
   console.error("Không thể bắt đầu ván:",error);
   $("status").textContent="Có lỗi khi bắt đầu ván. Hãy tải lại trang bằng Ctrl + F5.";
  }
 }
-$("start").onclick=guardedStart;$("startGameBtn").onclick=guardedStart;$("restart").onclick=guardedStart;
-$("saveProfileBtn").onclick=()=>{try{saveProfileName();}catch(error){console.error(error);$("profileError").textContent="Không lưu được tên. Hãy thử tải lại trang.";}}
+$("start").onclick=saveProfileName;
+$("startGameBtn").onclick=guardedStart;
+$("restart").onclick=guardedStart;
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
-$("changeProfileName").onclick=()=>{$("readyPanel").classList.add("hidden");$("welcomePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="";$("profileNameInput").focus()};
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
 initializePlayerProfile();
 update();
 
-</script>
-<script>
-(function(){
- const showError = function(){
-  const status=document.getElementById("status");
-  if(status)status.textContent="Game chưa khởi động được. Hãy tải lại trang bằng Ctrl + F5 rồi thử lại.";
- };
- const run = function(){
-  try{
-   if(typeof window.start==="function")window.start();
-   else showError();
-  }catch(error){
-   console.error("Lỗi nút bắt đầu:",error);
-   showError();
-  }
- };
- ["start","startGameBtn"].forEach(function(id){
-  const button=document.getElementById(id);
-  if(button){button.disabled=false;button.onclick=run;}
- });
-})();
 </script>
 </body>
 </html>
