@@ -619,6 +619,7 @@ function botTurn(){
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
   $("botWord").textContent=choice;log("MÁY",choice);
+  if(!candidates(last).length){finishGame(false);return;}
   $("openingTurn").textContent="Máy đã nối xong. Đến lượt bạn: nối bằng tiếng “"+last+"”.";
   $("status").textContent="Đến lượt bạn! Hãy nối với tiếng: "+last;
   locked=false;update();$("answer").focus();
