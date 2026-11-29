@@ -462,6 +462,7 @@ async function recoverInterruptedMatch(){
   if(pending.status!=="finishing"&&result.applied&&profile&&profile.name===pending.name){
    const penalties={easy:-2,medium:-6,hard:-15};
    const delta=penalties[pending.difficulty]??-2;
+   profileScoreRevision++;
    profile.points=Math.max(0,profile.points+delta);
    savePlayerProfile();updateProfileUI();updateLeaderboardImmediately(profile.name,delta,false);
    say("Bạn đã tải lại trang khi trận đấu chưa kết thúc. Trận trước được tính là thua ("+delta+" điểm).");
@@ -508,8 +509,9 @@ function updateProfileUI(){
 function finishGame(won){
  if(gameFinished||!profile)return;
  gameFinished=true;
- const rewards={easy:{win:10,lose:-2},medium:{win:10,lose:-6},hard:{win:10,lose:-15}};
+ const rewards={easy:{win:2,lose:-2},medium:{win:6,lose:-6},hard:{win:15,lose:-15}};
  const points=rewards[currentDifficulty][won?"win":"lose"];
+ profileScoreRevision++;
  profile.points=Math.max(0,profile.points+points);
  if(won)profile.wins++;
  if(!won)streak=0;
@@ -820,6 +822,8 @@ $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProf
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked||gameFinished)return;finishGame(false)};
 let leaderboardData=[];
+let profileScoreRevision=0;
+let leaderboardRequestId=0;
 function renderLeaderboard(){
  const list=$("leaderboardList"),status=$("leaderboardStatus");
  list.innerHTML="";
@@ -842,13 +846,16 @@ function updateLeaderboardImmediately(name,points,won){
 }
 async function loadLeaderboard(){
  const list=$("leaderboardList"),status=$("leaderboardStatus");
+ const requestId=++leaderboardRequestId;
+ const scoreRevision=profileScoreRevision;
  try{
   const response=await fetch("/api/leaderboard",{cache:"no-store"});
   if(!response.ok)throw new Error("API chưa sẵn sàng");
   const data=await response.json();
+  if(requestId!==leaderboardRequestId)return;
   leaderboardData=Array.isArray(data)?data:[];
   renderLeaderboard();
-  if(profile){
+  if(profile&&scoreRevision===profileScoreRevision){
    const serverPlayer=leaderboardData.find(item=>String(item.name||"").trim().toLowerCase()===String(profile.name||"").trim().toLowerCase());
    if(serverPlayer){profile.points=Math.max(0,Math.floor(Number(serverPlayer.points)||0));profile.wins=Math.max(0,Math.floor(Number(serverPlayer.wins)||0));savePlayerProfile();updateProfileUI();}
   }
