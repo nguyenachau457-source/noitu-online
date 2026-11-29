@@ -1,0 +1,16 @@
+{
+ "name": "noitu",
+ "main": "worker.js",
+ "compatibility_date": "2026-11-29",
+ "assets": {
+  "directory": "./",
+  "binding": "ASSETS"
+ },
+ "d1_databases": [
+  {
+   "binding": "DB",
+   "database_name": "noitu-db",
+   "database_id": "fa18cad4-091e-4410-8ea9-e895f9defa0f"
+  }
+ ]
+}
