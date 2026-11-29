@@ -639,7 +639,7 @@ function addUndertheseaWords(items){
 // Nguồn bổ sung VNTK Viet39K (MIT).
 async function loadVntk(){
  const status=$("dictStatus");
- const CACHE_KEY="noi-tu-vntk-viet39k-two-syllables-v2";
+ const CACHE_KEY="noi-tu-vntk-viet39k-two-syllables-v3";
  const addWords=items=>{
   const seen=new Set(bank.map(norm));let added=0;
   for(const raw of items){
@@ -653,8 +653,8 @@ async function loadVntk(){
   const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
   if(Array.isArray(cached)&&cached.length){
    const added=addWords(cached);
-   status.textContent=\`📚 Kho từ: \${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)\`;
-   status.title=\`VNTK Viet39K đã bổ sung \${added.toLocaleString("vi-VN")} cụm.\`;
+   status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm (đã lưu)";
+   status.title="VNTK Viet39K đã bổ sung "+added.toLocaleString("vi-VN")+" cụm.";
    return;
   }
  }catch(e){}
@@ -667,10 +667,10 @@ async function loadVntk(){
   if(!cleaned.length)throw new Error("Không tìm thấy cụm hai tiếng");
   const added=addWords(cleaned);
   try{localStorage.setItem(CACHE_KEY,JSON.stringify(cleaned));}catch(e){}
-  status.textContent=\`📚 Kho từ: \${bank.length.toLocaleString("vi-VN")} cụm\`;
-  status.title=\`Đã nạp thêm \${added.toLocaleString("vi-VN")} cụm hai tiếng từ VNTK Viet39K (MIT).\`;
+  status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm";
+  status.title="Đã nạp thêm "+added.toLocaleString("vi-VN")+" cụm hai tiếng từ VNTK Viet39K (MIT).";
  }catch(e){
-  status.textContent=\`📚 Kho từ: \${bank.length.toLocaleString("vi-VN")} cụm\`;
+  status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm";
   status.title="Không tải được VNTK: "+String(e.message||e);
  }
 }
