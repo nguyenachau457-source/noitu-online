@@ -11,7 +11,7 @@ export default {
     if (!clean.length || clean[clean.length - 1].role !== "user") {
      return Response.json({ error: "Tin nhắn không hợp lệ." }, { status: 400 });
     }
-    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
      messages: [
       { role: "system", content: "Bạn là Trợ lý Nối Từ trên website Nối Từ Online. Hãy trò chuyện tự nhiên bằng tiếng Việt, thân thiện, ngắn gọn, dễ hiểu. Có thể giúp giải thích luật nối từ, gợi ý cách chơi và trò chuyện thông thường. Không khẳng định bạn có thể thay đổi điểm hoặc dữ liệu tài khoản. Không yêu cầu người dùng cung cấp mật khẩu, địa chỉ, số điện thoại hay thông tin riêng tư." },
       ...clean
