@@ -25,7 +25,7 @@ export default {
   if (url.pathname === "/api/room/send" && request.method === "POST") {
    try {
     const body = await request.json();
-    const name = String(body.name || "Khách").trim().replace(/\\s+/g, " ").slice(0, 20);
+    const name = String(body.name || "Khách").trim().replace(/\s+/g, " ").slice(0, 20);
     const message = String(body.message || "").trim();
     if (!name || !message) return Response.json({ error: "Tên và tin nhắn không được để trống." }, { status: 400 });
     if (message.length > 300) return Response.json({ error: "Tin nhắn tối đa 300 ký tự." }, { status: 400 });
