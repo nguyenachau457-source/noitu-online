@@ -262,6 +262,27 @@ button:active{transform:translateY(0) scale(.98)}
 .leaderboard h2{margin:0 0 10px;color:#ffdf91;font-size:18px}
 .leaderboard ol{margin:0;padding-left:26px}.leaderboard li{padding:7px 4px;border-bottom:1px solid #ffffff12;color:#eaf2ff}
 .leaderboard small{color:#9fb0d0}.leaderboard-empty{color:#9fb0d0;font-size:13px}
+
+/* CHAT BOT MINI */
+.chat-launcher{position:fixed;right:24px;bottom:24px;z-index:50;width:62px;height:62px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:linear-gradient(135deg,#62eee0,#a1f1b6);color:#082531;font-size:27px;box-shadow:0 10px 32px #0008,0 0 24px #63e6e255;display:grid;place-items:center}
+.chat-launcher .chat-dot{position:absolute;right:2px;top:2px;width:12px;height:12px;border:2px solid #10203a;border-radius:50%;background:#ff83c5}
+.chat-window{position:fixed;right:24px;bottom:98px;z-index:51;width:min(360px,calc(100vw - 28px));height:min(500px,calc(100vh - 125px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(133,190,220,.35);border-radius:20px;background:linear-gradient(150deg,#172747,#0d1830);box-shadow:0 22px 70px #000b,0 0 35px #63e6e222}
+.chat-window.hidden{display:none!important}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;background:linear-gradient(100deg,#1d4960,#35264e);border-bottom:1px solid #ffffff18}
+.chat-head strong{font-size:14px;color:#eaffff}.chat-head small{display:block;color:#b9d9e4;font-size:11px;margin-top:3px}
+.chat-close{background:#ffffff16;color:white;padding:5px 10px;font-size:18px}
+.chat-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-bubble{max-width:86%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-bubble.bot{align-self:flex-start;background:#263b60;color:#edf5ff;border:1px solid #ffffff12;border-bottom-left-radius:4px}
+.chat-bubble.user{align-self:flex-end;background:linear-gradient(110deg,#55dcd4,#8be9b0);color:#092631;border-bottom-right-radius:4px}
+.chat-typing{color:#aab9d6;font-size:12px;padding:0 14px 8px}
+.chat-compose{display:flex;gap:8px;padding:11px;border-top:1px solid #ffffff18;background:#0d1930}
+.chat-compose input{flex:1;min-width:0;border:1px solid #52658b;border-radius:12px;background:#101d38;color:white;padding:11px 12px;outline:none;font-size:13px}
+.chat-compose input:focus{border-color:#69f0e2}
+.chat-compose button{padding:10px 13px;background:linear-gradient(110deg,#58e5d8,#94f2ad);color:#092632}
+.chat-note{padding:0 13px 9px;color:#8295b6;font-size:10px;background:#0d1930}
+@media(max-width:560px){.chat-launcher{right:16px;bottom:16px;width:56px;height:56px}.chat-window{right:10px;bottom:82px;height:min(470px,calc(100vh - 105px))}}
+
 </style>
 </head>
 <body>
@@ -297,6 +318,16 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
+
+<button type="button" class="chat-launcher" id="chatLauncher" aria-label="Mở trò chuyện với bot" title="Trò chuyện với bot">💬<span class="chat-dot"></span></button>
+<section class="chat-window hidden" id="chatWindow" aria-label="Trò chuyện với bot">
+ <div class="chat-head"><div><strong>🤖 Trợ lý Nối Từ</strong><small>Đang sẵn sàng trò chuyện</small></div><button type="button" class="chat-close" id="chatClose" aria-label="Đóng">×</button></div>
+ <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-bubble bot">Xin chào! Mình là bot của Nối Từ. Bạn muốn trò chuyện hay cần mình giúp gì về trò chơi? 😊</div></div>
+ <div class="chat-typing hidden" id="chatTyping">Bot đang trả lời...</div>
+ <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Tin nhắn"><button type="submit">Gửi ➤</button></form>
+ <div class="chat-note">Đừng gửi mật khẩu hoặc thông tin cá nhân nhé.</div>
+</section>
+
 <script>
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLocaleLowerCase("vi").trim().normalize("NFC").replace(/\s+/g," ");
@@ -808,6 +839,39 @@ async function loadLeaderboard(){
   }
  }catch(error){if(!leaderboardData.length)list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
 }
+
+/* CHAT BOT */
+const chatLauncher=$("chatLauncher"),chatWindow=$("chatWindow"),chatMessages=$("chatMessages"),chatInput=$("chatInput"),chatForm=$("chatForm"),chatTyping=$("chatTyping");
+const chatHistory=[];
+function addChatBubble(text,who){
+ const bubble=document.createElement("div");bubble.className="chat-bubble "+who;bubble.textContent=text;chatMessages.append(bubble);chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+function toggleChat(open){
+ chatWindow.classList.toggle("hidden",!open);
+ chatLauncher.classList.toggle("hidden",open);
+ if(open)chatInput.focus();
+}
+chatLauncher.addEventListener("click",()=>toggleChat(true));
+$("chatClose").addEventListener("click",()=>toggleChat(false));
+chatForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const message=chatInput.value.trim();if(!message)return;
+ chatInput.value="";addChatBubble(message,"user");
+ chatHistory.push({role:"user",content:message});
+ chatTyping.classList.remove("hidden");
+ try{
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:chatHistory.slice(-12)})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Bot chưa trả lời được.");
+  const reply=String(data.reply||"Mình chưa nghĩ ra câu trả lời. Bạn thử hỏi cách khác nhé.");
+  chatHistory.push({role:"assistant",content:reply});addChatBubble(reply,"bot");
+ }catch(error){
+  const reply="Mình chưa kết nối được với bộ não AI. Bạn thử lại sau nhé!";
+  addChatBubble(reply,"bot");
+  chatHistory.pop();
+ }finally{chatTyping.classList.add("hidden");chatInput.focus();}
+});
+
 initializePlayerProfile();
 update();
 loadLeaderboard();
