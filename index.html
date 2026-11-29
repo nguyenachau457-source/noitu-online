@@ -366,7 +366,7 @@ bảo vệ;vệ sinh;sinh thái;thái độ;độ lượng;lượng thứ;thứ 
 bank.push(...extraWords.split(";").map(norm).filter(w => w && w.split(" ").length >= 2));
 bank.splice(0, bank.length, ...new Set(bank.map(norm).filter(w => w.split(" ").length === 2)));
 
-let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="easy", botTimer=null;
+let used=new Set(), score=0, streak=0, last="", started=false, locked=false, currentDifficulty="easy", botTimer=null, gameFinished=false;
 
 const PROFILE_KEY="noitu-player-profile-v1";
 function loadPlayerProfile(){
@@ -376,7 +376,7 @@ function loadPlayerProfile(){
   const number=value=>Math.max(0,Math.floor(Number(value)||0));
   return {
    name:saved.name.trim().slice(0,20),
-   points:number(saved.points),
+   points:Math.floor(Number(saved.points)||0),
    wins:number(saved.wins),
    gamesPlayed:number(saved.gamesPlayed),
    totalMoves:number(saved.totalMoves),
@@ -402,6 +402,25 @@ function updateProfileUI(){
  if(points)points.textContent=profile.points.toLocaleString("vi-VN");
  if(wins)wins.textContent=profile.wins.toLocaleString("vi-VN");
  if(summary)summary.textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván · 🧩 "+profile.totalMoves+" lượt nối · 🔥 Kỷ lục chuỗi: "+profile.bestStreak+". Đã lưu trên thiết bị này.";
+}
+function finishGame(won){
+ if(gameFinished||!profile)return;
+ gameFinished=true;
+ const rewards={easy:{win:3,lose:-2},medium:{win:5,lose:-6},hard:{win:10,lose:-15}};
+ const points=rewards[currentDifficulty][won?"win":"lose"];
+ profile.points+=points;
+ if(won)profile.wins++;
+ if(!won)streak=0;
+ savePlayerProfile();updateProfileUI();update();
+ const sign=points>0?"+":"";
+ const outcome=won?"Bạn thắng! 🎉":"Bạn thua ván này.";
+ $("openingTurn").textContent=outcome+" "+sign+points+" điểm ("+({easy:"Dễ",medium:"Vừa",hard:"Khó"}[currentDifficulty])+")";
+ $("status").textContent=outcome+" Điểm thay đổi: "+sign+points+". Tổng điểm: "+profile.points+".";
+ say(outcome+" "+sign+points+" điểm. Tổng điểm: "+profile.points+".");
+ $("answer").disabled=true;locked=true;
+ fetch("/api/result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profile.name,difficulty:currentDifficulty,won})})
+  .then(response=>{if(!response.ok)throw new Error("Không lưu được điểm online");return loadLeaderboard();})
+  .catch(()=>say(outcome+" "+sign+points+" điểm đã lưu trên thiết bị; bảng online có thể cập nhật chậm."));
 }
 function saveProfileName(){
  const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
@@ -595,7 +614,7 @@ function botTurn(){
    $("botWord").textContent="BÍ TỪ!";
    $("status").textContent="Máy không còn từ để nối — bạn thắng ván này! 🎉";
    say("Chiến thắng! Bấm Chơi lại để đấu tiếp nhé.");
-   profile.points+=10;profile.wins++;savePlayerProfile();updateProfileUI();fetch("/api/win",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profile.name})}).then(()=>loadLeaderboard()).catch(()=>{});$("openingTurn").textContent="🎉 "+profile.name+" thắng ván này! Được cộng 10 điểm.";say("Chiến thắng! Bạn nhận được +10 điểm. Tổng điểm: "+profile.points+".");locked=true;$("answer").disabled=true;update();return;
+   finishGame(true);return;
   }
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
@@ -625,7 +644,7 @@ function start(){
   return;
  }
  if(botTimer)clearTimeout(botTimer);
- used.clear();score=0;streak=0;last="";locked=false;started=true;
+ used.clear();score=0;streak=0;last="";locked=false;gameFinished=false;started=true;
  $("profilePanel").classList.add("hidden");
  $("answer").disabled=false;$("answer").value="";
  $("answer").placeholder="Nhập cụm từ nối tiếp...";
@@ -703,7 +722,7 @@ $("restart").onclick=guardedStart;
 $("editNameBtn").onclick=()=>{$("profilePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="Chỉnh tên rồi bấm BẮT ĐẦU CHƠI để tiếp tục.";};
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
-$("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
+$("skip").onclick=()=>{if(!started||locked||gameFinished)return;finishGame(false)};
 async function loadLeaderboard(){
  const list=$("leaderboardList"),status=$("leaderboardStatus");
  try{
