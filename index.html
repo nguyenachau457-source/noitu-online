@@ -376,7 +376,7 @@ function loadPlayerProfile(){
   const number=value=>Math.max(0,Math.floor(Number(value)||0));
   return {
    name:saved.name.trim().slice(0,20),
-   points:Math.floor(Number(saved.points)||0),
+   points:Math.max(0,Math.floor(Number(saved.points)||0)),
    wins:number(saved.wins),
    gamesPlayed:number(saved.gamesPlayed),
    totalMoves:number(saved.totalMoves),
@@ -408,7 +408,7 @@ function finishGame(won){
  gameFinished=true;
  const rewards={easy:{win:3,lose:-2},medium:{win:5,lose:-6},hard:{win:10,lose:-15}};
  const points=rewards[currentDifficulty][won?"win":"lose"];
- profile.points+=points;
+ profile.points=Math.max(0,profile.points+points);
  if(won)profile.wins++;
  if(!won)streak=0;
  savePlayerProfile();updateProfileUI();update();
@@ -742,7 +742,7 @@ function updateLeaderboardImmediately(name,points,won){
  const cleanName=String(name||"").trim().replace(/\\s+/g," ").slice(0,20);
  let player=leaderboardData.find(item=>item.name===cleanName);
  if(!player){player={name:cleanName,points:0,wins:0};leaderboardData.push(player);}
- player.points+=points;
+ player.points=Math.max(0,player.points+points);
  if(won)player.wins+=1;
  renderLeaderboard();
 }
