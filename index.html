@@ -493,8 +493,16 @@ async function saveProfileName(){
  }
  if(!profile){
   profile={name,points:0,wins:0,gamesPlayed:0,totalMoves:0,bestStreak:0,difficulty:currentDifficulty};
- }else{
-  profile.name=name;
+ }else if(profile.name!==name){
+  try{
+   const response=await fetch("/api/player/rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({oldName:profile.name,newName:name})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Không thể đổi tên.");
+   profile.name=name;
+  }catch(error){
+   $("profileError").textContent=error.message||"Không thể đổi tên. Hãy thử lại.";
+   return;
+  }
  }
  // Nếu trình duyệt chặn localStorage, vẫn cho chơi trong phiên hiện tại.
  const saved=savePlayerProfile();
