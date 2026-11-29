@@ -267,7 +267,7 @@ button:active{transform:translateY(0) scale(.98)}
   <p>Đặt tên người chơi của bạn. Tên và thành tích sẽ được lưu trên trình duyệt này để lần sau tiếp tục.</p>
   <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
   <div class="profile-error" id="profileError" aria-live="polite"></div>
-  <button class="send" id="saveProfileBtn">LƯU TÊN</button>
+  <button class="send" id="saveProfileBtn">🎲 BẮT ĐẦU CHƠI</button>
  </div>
  <div class="modal hidden" id="readyPanel">
   <h2 id="welcomeTitle">🔗 Sẵn sàng nối từ?</h2>
@@ -384,7 +384,7 @@ function showReadyProfile(){
  $("readyPanel").classList.remove("hidden");
 }
 function saveProfileName(){
- const name=$("profileNameInput").value.trim().replace(/[\\u0000-\\u001F\\u007F]/g,"").replace(/\\s+/g," ").slice(0,20);
+ const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
  if(!name){$("profileError").textContent="Bạn hãy nhập tên trước nhé!";return;}
  if(!profile){
   profile={name,points:0,wins:0,gamesPlayed:0,totalMoves:0,bestStreak:0,difficulty:currentDifficulty};
@@ -397,7 +397,7 @@ function saveProfileName(){
  }
  $("profileError").textContent="";
  updateProfileUI();
- showReadyProfile();
+ start();
 }
 function initializePlayerProfile(){
  if(profile){
@@ -657,12 +657,46 @@ document.querySelectorAll(".difficulty-btn").forEach(btn=>{
   say(labels[currentDifficulty]);
  });
 });
-$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});$("start").onclick=start;$("startGameBtn").onclick=start;$("restart").onclick=restart;$("saveProfileBtn").onclick=saveProfileName;$("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});$("changeProfileName").onclick=()=>{$("readyPanel").classList.add("hidden");$("welcomePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="";$("profileNameInput").focus()};
+$("send").onclick=submit;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+function guardedStart(){
+ try{
+  if(!profile){$("welcomePanel").classList.remove("hidden");$("readyPanel").classList.add("hidden");$("profileError").textContent="Nhập tên người chơi trước nhé.";$("profileNameInput").focus();return;}
+  start();
+ }catch(error){
+  console.error("Không thể bắt đầu ván:",error);
+  $("status").textContent="Có lỗi khi bắt đầu ván. Hãy tải lại trang bằng Ctrl + F5.";
+ }
+}
+$("start").onclick=guardedStart;$("startGameBtn").onclick=guardedStart;$("restart").onclick=guardedStart;
+$("saveProfileBtn").onclick=()=>{try{saveProfileName();}catch(error){console.error(error);$("profileError").textContent="Không lưu được tên. Hãy thử tải lại trang.";}}
+$("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
+$("changeProfileName").onclick=()=>{$("readyPanel").classList.add("hidden");$("welcomePanel").classList.remove("hidden");$("profileNameInput").value=profile?profile.name:"";$("profileError").textContent="";$("profileNameInput").focus()};
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
 initializePlayerProfile();
 update();
 
+</script>
+<script>
+(function(){
+ const showError = function(){
+  const status=document.getElementById("status");
+  if(status)status.textContent="Game chưa khởi động được. Hãy tải lại trang bằng Ctrl + F5 rồi thử lại.";
+ };
+ const run = function(){
+  try{
+   if(typeof window.start==="function")window.start();
+   else showError();
+  }catch(error){
+   console.error("Lỗi nút bắt đầu:",error);
+   showError();
+  }
+ };
+ ["start","startGameBtn"].forEach(function(id){
+  const button=document.getElementById(id);
+  if(button){button.disabled=false;button.onclick=run;}
+ });
+})();
 </script>
 </body>
 </html>
