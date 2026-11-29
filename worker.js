@@ -24,6 +24,25 @@ export default {
     return Response.json({ error: "AI chưa sẵn sàng. Hãy kiểm tra Logs trong Cloudflare." }, { status: 503 });
    }
   }
+  if (url.pathname === "/api/player/rename" && request.method === "POST") {
+   try {
+    const body = await request.json();
+    const oldName = String(body.oldName || "").trim().replace(/\\s+/g, " ").slice(0, 20);
+    const newName = String(body.newName || "").trim().replace(/\\s+/g, " ").slice(0, 20);
+    if (!oldName || !newName) return Response.json({ error: "Tên không hợp lệ." }, { status: 400 });
+    if (oldName === newName) return Response.json({ ok: true, renamed: false });
+    const existing = await env.DB.prepare("SELECT name FROM players WHERE name = ?").bind(newName).first();
+    if (existing) return Response.json({ error: "Tên này đã có người sử dụng. Hãy chọn tên khác." }, { status: 409 });
+    await env.DB.batch([
+     env.DB.prepare("UPDATE players SET name = ?, updated_at = CURRENT_TIMESTAMP WHERE name = ?").bind(newName, oldName),
+     env.DB.prepare("UPDATE match_sessions SET name = ? WHERE name = ? AND status = 'active'").bind(newName, oldName)
+    ]);
+    return Response.json({ ok: true, renamed: true });
+   } catch (error) {
+    console.error("Player rename error:", error);
+    return Response.json({ error: "Không thể đổi tên lúc này. Hãy thử lại." }, { status: 503 });
+   }
+  }
   if (url.pathname === "/api/leaderboard" && request.method === "GET") {
    try {
     const { results } = await env.DB.prepare(
