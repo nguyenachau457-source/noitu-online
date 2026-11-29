@@ -20,7 +20,8 @@ export default {
     });
     return Response.json({ reply: String(result?.response || "Mình chưa nghĩ ra câu trả lời. Bạn hỏi lại nhé!") });
    } catch (error) {
-    return Response.json({ error: "AI chưa sẵn sàng. Hãy kiểm tra binding Workers AI trong Cloudflare." }, { status: 503 });
+    console.error("Workers AI /api/chat error:", error);
+    return Response.json({ error: "AI chưa sẵn sàng. Hãy kiểm tra Logs trong Cloudflare." }, { status: 503 });
    }
   }
   if (url.pathname === "/api/leaderboard" && request.method === "GET") {
