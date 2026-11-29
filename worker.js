@@ -1,6 +1,28 @@
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
+
+  if (url.pathname === "/api/chat" && request.method === "POST") {
+   try {
+    const body = await request.json();
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    const clean = messages.filter(m => ["user", "assistant"].includes(m?.role) && typeof m.content === "string")
+      .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }));
+    if (!clean.length || clean[clean.length - 1].role !== "user") {
+     return Response.json({ error: "Tin nhắn không hợp lệ." }, { status: 400 });
+    }
+    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+     messages: [
+      { role: "system", content: "Bạn là Trợ lý Nối Từ trên website Nối Từ Online. Hãy trò chuyện tự nhiên bằng tiếng Việt, thân thiện, ngắn gọn, dễ hiểu. Có thể giúp giải thích luật nối từ, gợi ý cách chơi và trò chuyện thông thường. Không khẳng định bạn có thể thay đổi điểm hoặc dữ liệu tài khoản. Không yêu cầu người dùng cung cấp mật khẩu, địa chỉ, số điện thoại hay thông tin riêng tư." },
+      ...clean
+     ],
+     max_tokens: 350
+    });
+    return Response.json({ reply: String(result?.response || "Mình chưa nghĩ ra câu trả lời. Bạn hỏi lại nhé!") });
+   } catch (error) {
+    return Response.json({ error: "AI chưa sẵn sàng. Hãy kiểm tra binding Workers AI trong Cloudflare." }, { status: 503 });
+   }
+  }
   if (url.pathname === "/api/leaderboard" && request.method === "GET") {
    try {
     const { results } = await env.DB.prepare(
