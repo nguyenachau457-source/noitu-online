@@ -600,6 +600,13 @@ function addUndertheseaWords(items){
 loadViet74K().then(loadUnderthesea);
 function log(who,word){const e=document.createElement("div");e.className="entry";const t=document.createElement("span");t.className="tag";t.textContent=who;const b=document.createElement("strong");b.textContent=word;e.append(t,b);$("history").append(e);$("history").scrollTop=$("history").scrollHeight}
 function say(t){$("message").textContent=t}
+function prepareAnswer(){
+ const input=$("answer");
+ if(!started||locked||!last)return;
+ input.value=last+" ";
+ input.focus();
+ input.setSelectionRange(input.value.length,input.value.length);
+}
 function update(){
  $("score").textContent=score;$("streak").textContent=streak;
  $("youCard").classList.toggle("active",started&&!locked);
@@ -653,7 +660,7 @@ function botTurn(){
   if(!candidates(last).length){finishGame(false);return;}
   $("openingTurn").textContent="Máy đã nối xong. Đến lượt bạn: nối bằng tiếng “"+last+"”.";
   $("status").textContent="Đến lượt bạn! Hãy nối với tiếng: "+last;
-  locked=false;update();$("answer").focus();
+  locked=false;update();prepareAnswer();
  },650);
 }
 function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(!playableWords().includes(w))return say("Cụm từ này chưa có trong từ điển. Bạn hãy kiểm tra chính tả hoặc thêm từ trong mục quản lý từ nhé!");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;profile.totalMoves++;profile.bestStreak=Math.max(profile.bestStreak,streak);savePlayerProfile();updateProfileUI();say("Chuẩn rồi!");botTurn()}
@@ -722,7 +729,7 @@ async function start(){
   $("openingTurn").textContent="🎯 "+profile.name+" được chọn ngẫu nhiên để trả lời trước. Hãy nối với tiếng “"+last+"”.";
   $("status").textContent="Đến lượt "+profile.name+" trả lời cụm từ ngẫu nhiên!";
   $("youWord").textContent="Đến lượt "+profile.name+"!";
-  $("answer").focus();
+  prepareAnswer();
  }else{
   locked=true;
   $("openingTurn").textContent="🤖 Máy được chọn ngẫu nhiên để trả lời trước. Đang suy nghĩ...";
