@@ -284,6 +284,18 @@ button:active{transform:translateY(0) scale(.98)}
 @media(max-width:560px){.chat-launcher{right:16px;bottom:16px;width:56px;height:56px}.chat-window{right:10px;bottom:82px;height:min(470px,calc(100vh - 105px))}}
 
 
+/* PUBLIC ROOM CHAT */
+.chat-tabs{display:flex;gap:8px;padding:9px 11px;background:#101d38;border-bottom:1px solid #ffffff18}
+.chat-tab{flex:1;padding:9px 8px;border:1px solid #405477;background:#172747;color:#c4d4ef;font-size:12px}
+.chat-tab.active{background:linear-gradient(110deg,#55dcd4,#8be9b0);color:#092631;border-color:transparent}
+.chat-view{display:flex;flex:1;min-height:0;flex-direction:column}
+.chat-view.hidden{display:none!important}
+.room-status{padding:7px 12px;color:#aab9d6;font-size:11px;border-bottom:1px solid #ffffff12}
+.room-messages .chat-bubble{align-self:stretch;max-width:100%;background:#203453;color:#edf5ff;border:1px solid #ffffff12;border-radius:12px}
+.room-message-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;color:#75eee0;font-size:11px;font-weight:800}
+.room-message-time{color:#93a6c6;font-size:10px;font-weight:500;white-space:nowrap}
+.room-messages .chat-bubble.mine{background:#1c514e;border-color:#55dcd455}
+
 /* ===== SANH CHON CHE DO ===== */
 .lobby-panel{display:grid;gap:18px;margin-bottom:20px}
 .lobby-heading{text-align:center}
@@ -366,13 +378,24 @@ main:not(.game-open)>:not(#lobbyPanel){display:none!important}
 </main>
 </div>
 
-<button type="button" class="chat-launcher" id="chatLauncher" aria-label="Mở trò chuyện với bot" title="Trò chuyện với bot">💬<span class="chat-dot"></span></button>
-<section class="chat-window hidden" id="chatWindow" aria-label="Trò chuyện với bot">
- <div class="chat-head"><div><strong>🤖 Trợ lý Nối Từ</strong><small>Đang sẵn sàng trò chuyện</small></div><button type="button" class="chat-close" id="chatClose" aria-label="Đóng">×</button></div>
- <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-bubble bot">Xin chào! Mình là bot của Nối Từ. Bạn muốn trò chuyện hay cần mình giúp gì về trò chơi? 😊</div></div>
- <div class="chat-typing hidden" id="chatTyping">Bot đang trả lời...</div>
- <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Tin nhắn"><button type="submit">Gửi ➤</button></form>
- <div class="chat-note">Đừng gửi mật khẩu hoặc thông tin cá nhân nhé.</div>
+<button type="button" class="chat-launcher" id="chatLauncher" aria-label="Mở trò chuyện" title="Trò chuyện">💬<span class="chat-dot"></span></button>
+<section class="chat-window hidden" id="chatWindow" aria-label="Trò chuyện">
+ <div class="chat-head"><div><strong>💬 TRÒ CHUYỆN</strong><small id="chatSubhead">Chọn trợ lý hoặc phòng chat chung</small></div><button type="button" class="chat-close" id="chatClose" aria-label="Đóng">×</button></div>
+ <div class="chat-tabs">
+  <button type="button" class="chat-tab active" id="botTab">🤖 Với Bot</button>
+  <button type="button" class="chat-tab" id="roomTab">🌐 Phòng chung</button>
+ </div>
+ <div class="chat-view" id="botChatView">
+  <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-bubble bot">Xin chào! Mình là bot của Nối Từ. Bạn muốn trò chuyện hay cần mình giúp gì về trò chơi? 😊</div></div>
+  <div class="chat-typing hidden" id="chatTyping">Bot đang trả lời...</div>
+  <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Tin nhắn cho bot"><button type="submit">Gửi ➤</button></form>
+ </div>
+ <div class="chat-view hidden" id="roomChatView">
+  <div class="room-status" id="roomStatus">Đang kết nối phòng chat...</div>
+  <div class="chat-messages room-messages" id="roomMessages" aria-live="polite"></div>
+  <form class="chat-compose" id="roomForm"><input id="roomInput" maxlength="300" autocomplete="off" placeholder="Nhắn mọi người (tối đa 300 ký tự)" aria-label="Tin nhắn công khai"><button type="submit">Gửi ➤</button></form>
+  <div class="chat-note">Tin nhắn hiển thị công khai. Đừng gửi số điện thoại, địa chỉ, mật khẩu hoặc thông tin riêng tư.</div>
+ </div>
 </section>
 
 <script>
@@ -909,6 +932,93 @@ async function loadLeaderboard(){
  }catch(error){if(!leaderboardData.length)list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
 }
 
+/* PUBLIC ONLINE CHAT */
+const botTab=$("botTab"),roomTab=$("roomTab");
+const botChatView=$("botChatView"),roomChatView=$("roomChatView");
+const roomMessages=$("roomMessages"),roomInput=$("roomInput");
+const roomForm=$("roomForm"),roomStatus=$("roomStatus");
+let roomLastId=0,roomPollTimer=null,roomLoading=false;
+
+function switchChatTab(which){
+ const isRoom=which==="room";
+ botTab.classList.toggle("active",!isRoom);
+ roomTab.classList.toggle("active",isRoom);
+ botChatView.classList.toggle("hidden",isRoom);
+ roomChatView.classList.toggle("hidden",!isRoom);
+ $("chatSubhead").textContent=isRoom
+  ?"Mọi người đang trò chuyện trong phòng chung"
+  :"Trợ lý AI sẵn sàng hỗ trợ";
+ if(isRoom){
+  loadRoomMessages(true);
+  if(!roomPollTimer)roomPollTimer=setInterval(()=>loadRoomMessages(false),4000);
+  roomInput.focus();
+ }else if(roomPollTimer){
+  clearInterval(roomPollTimer);roomPollTimer=null;
+ }
+}
+botTab.addEventListener("click",()=>switchChatTab("bot"));
+roomTab.addEventListener("click",()=>switchChatTab("room"));
+
+function renderRoomMessage(item){
+ if(!item||!Number(item.id)||Number(item.id)<=roomLastId)return;
+ const bubble=document.createElement("div");
+ bubble.className="chat-bubble"+(profile&&item.name===profile.name?" mine":"");
+ const head=document.createElement("div");
+ head.className="room-message-head";
+ const sender=document.createElement("span");
+ sender.textContent=String(item.name||"Khách");
+ const time=document.createElement("span");
+ time.className="room-message-time";
+ const dateText=String(item.created_at||"");
+ const parsed=new Date(dateText.includes("T")?dateText:dateText.replace(" ","T")+"Z");
+ time.textContent=Number.isNaN(parsed.getTime())?"":parsed.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+ const body=document.createElement("div");
+ body.textContent=String(item.message||"");
+ head.append(sender,time);bubble.append(head,body);roomMessages.appendChild(bubble);
+ roomLastId=Math.max(roomLastId,Number(item.id));
+ roomMessages.scrollTop=roomMessages.scrollHeight;
+}
+
+async function loadRoomMessages(initial){
+ if(roomLoading)return;
+ roomLoading=true;
+ try{
+  const url="/api/room/messages"+(initial?"":"?after="+roomLastId);
+  const response=await fetch(url,{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Không tải được tin nhắn.");
+  const messages=Array.isArray(data.messages)?data.messages:[];
+  if(initial&&roomLastId===0)roomMessages.replaceChildren();
+  messages.forEach(renderRoomMessage);
+  roomStatus.textContent="🟢 Phòng chat chung · Cập nhật tự động";
+ }catch(error){
+  roomStatus.textContent="🔴 Chưa kết nối được phòng chat. Thử lại sau.";
+ }finally{roomLoading=false;}
+}
+
+roomForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const message=roomInput.value.trim();
+ if(!message)return;
+ const name=profile&&profile.name?profile.name:"Khách";
+ const button=roomForm.querySelector("button");
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/room/send",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name,message})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Không gửi được tin nhắn.");
+  roomInput.value="";
+  if(data.message)renderRoomMessage(data.message);
+  roomStatus.textContent="🟢 Đã gửi tin nhắn";
+ }catch(error){
+  roomStatus.textContent="⚠️ "+error.message;
+ }finally{button.disabled=false;roomInput.focus();}
+});
+
 /* CHAT BOT */
 const chatLauncher=$("chatLauncher"),chatWindow=$("chatWindow"),chatMessages=$("chatMessages"),chatInput=$("chatInput"),chatForm=$("chatForm"),chatTyping=$("chatTyping");
 const chatHistory=[];
@@ -918,7 +1028,12 @@ function addChatBubble(text,who){
 function toggleChat(open){
  chatWindow.classList.toggle("hidden",!open);
  chatLauncher.classList.toggle("hidden",open);
- if(open)chatInput.focus();
+ if(open){
+  if(!botTab.classList.contains("active"))switchChatTab("room");
+  else chatInput.focus();
+ }else if(roomPollTimer){
+  clearInterval(roomPollTimer);roomPollTimer=null;
+ }
 }
 chatLauncher.addEventListener("click",()=>toggleChat(true));
 $("chatClose").addEventListener("click",()=>toggleChat(false));
