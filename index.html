@@ -632,7 +632,9 @@ function chooseOpeningWord(){
  rebuildWordIndex();
  const words=playableWords()
   .map(norm)
-  .filter(w=>w && w.split(" ").length===2 && !blockedWords.has(w));
+  .filter(w=>w && w.split(" ").length===2 && !blockedWords.has(w))
+  // Chỉ chọn từ mở màn nếu có ít nhất một cụm từ nối tiếp hợp lệ.
+  .filter(w=>candidates(lastWord(w)).some(next=>norm(next)!==w));
  if(!words.length)return "";
  // Chọn ngẫu nhiên trực tiếp từ kho từ; không phụ thuộc việc có bao nhiêu nhánh nối tiếp.
  return words[Math.floor(Math.random()*words.length)] || "";
