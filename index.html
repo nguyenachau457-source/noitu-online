@@ -550,7 +550,7 @@ function addDictionaryWords(items){
  const seen=new Set(bank.map(norm));let added=0;
  for(const raw of items){
   const w=norm(raw);
-  if(!w||w.split(" ").length!==2||!/^[\\p{L}]+ [\\p{L}]+$/u.test(w)||seen.has(w))continue;
+  if(!w||w.split(" ").length!==2||!/^[\p{L}]+ [\p{L}]+$/u.test(w)||seen.has(w))continue;
   seen.add(w);bank.push(w);added++;
  }
  rebuildWordIndex();return added;
@@ -574,7 +574,7 @@ async function loadDictionarySource({name,key,urls,parse}){
     }catch(e){}
    }
    if(!items||!items.length)throw new Error("Không tải được dữ liệu từ nguồn");
-   items=[...new Set(items.map(norm).filter(w=>w&&w.split(" ").length===2&&/^[\\p{L}]+ [\\p{L}]+$/u.test(w)))];
+   items=[...new Set(items.map(norm).filter(w=>w&&w.split(" ").length===2&&/^[\p{L}]+ [\p{L}]+$/u.test(w)))];
    if(!items.length)throw new Error("Không có cụm đúng hai tiếng");
    try{localStorage.setItem(key,JSON.stringify(items));}catch(e){}
   }
@@ -585,8 +585,8 @@ async function loadDictionarySource({name,key,urls,parse}){
   status.title+=" | "+name+": tải thất bại ("+String(e.message||e)+")";
  }
 }
-const parseLines=raw=>raw.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);
-const parseUnderthesea=raw=>raw.split(/\\r?\\n/).map(line=>{
+const parseLines=raw=>raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const parseUnderthesea=raw=>raw.split(/\r?\n/).map(line=>{
  if(!line.trim())return "";
  try{const item=JSON.parse(line);return typeof item==="string"?item:(item.text||"");}
  catch(e){return line.trim();}
