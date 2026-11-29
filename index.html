@@ -362,7 +362,7 @@ main:not(.game-open)>:not(#lobbyPanel){display:none!important}
  <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="editNameBtn" type="button">👤 Đổi tên</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
  <section class="leaderboard"><h2>🏆 BẢNG XẾP HẠNG</h2><ol id="leaderboardList"><li class="leaderboard-empty">Đang tải bảng xếp hạng...</li></ol><div class="leaderboard-empty" id="leaderboardStatus"></div></section>
- <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a> · <a href="https://github.com/vntk/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">VNTK Viet39K (MIT)</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
+ <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0) + VNTK (MIT) + MinhQND (CC BY-SA 4.0). MinhQND được tra cứu trực tiếp khi cần, chỉ thêm cụm tiếng Việt đúng 2 tiếng đã xác minh và lưu trên trình duyệt; cần Internet khi tra từ mới. Dữ liệu MinhQND ghi công @minhqnd, dict.minhqnd.com; phần dữ liệu phái sinh tuân thủ CC BY-SA 4.0. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a> · <a href="https://github.com/vntk/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">VNTK Viet39K (MIT)</a> · <a href="https://dict.minhqnd.com/" target="_blank" rel="noopener" style="color:var(--cyan)">MinhQND Dictionary (CC BY-SA 4.0)</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
 
@@ -588,11 +588,11 @@ rebuildWordIndex();
 // Nạp Viet74K một lần, lọc các mục gồm đúng hai tiếng rồi lưu vào trình duyệt.
 // Sau khi lưu thành công, các lần chơi tiếp theo có thể dùng kho đã lưu mà không cần mạng.
 // Theo dõi riêng số cụm mới thực sự được thêm từ từng nguồn.
-const dictStats={Viet74K:0,Underthesea:0,VNTK:0};
+const dictStats={Viet74K:0,Underthesea:0,VNTK:0,MinhQND:0};
 function showDictStats(){
  const status=$("dictStatus");
  const total=bank.length;
- status.textContent="📚 Kho từ: "+total.toLocaleString("vi-VN")+" cụm | Viet74K +"+dictStats.Viet74K.toLocaleString("vi-VN")+" · Underthesea +"+dictStats.Underthesea.toLocaleString("vi-VN")+" · VNTK +"+dictStats.VNTK.toLocaleString("vi-VN");
+ status.textContent="📚 Kho từ: "+total.toLocaleString("vi-VN")+" cụm | Viet74K +"+dictStats.Viet74K.toLocaleString("vi-VN")+" · Underthesea +"+dictStats.Underthesea.toLocaleString("vi-VN")+" · VNTK +"+dictStats.VNTK.toLocaleString("vi-VN")+" · MinhQND +"+dictStats.MinhQND.toLocaleString("vi-VN");
  status.title="Số cụm mới, không trùng, đã thêm trong phiên này. Tổng kho gồm cả từ tích hợp sẵn.";
 }
 function addDictionaryWords(items){
@@ -633,6 +633,31 @@ async function loadDictionarySource({name,key,urls,parse}){
   showDictStats();
   status.title+=" | "+name+": tải thất bại ("+String(e.message||e)+")";
  }
+}
+// MinhQND: tra cứu trực tiếp theo nhu cầu, không tải file SQLite 179 MB về trình duyệt.
+const MINHQND_API="https://dict.minhqnd.com/api/v1";
+async function minhQndLookup(word){
+ const url=MINHQND_API+"/lookup?word="+encodeURIComponent(word)+"&lang=vi&def_lang=vi";
+ const response=await fetch(url,{cache:"force-cache"});
+ if(!response.ok)return false;
+ const data=await response.json();
+ return data.exists===true&&Array.isArray(data.results)&&data.results.some(item=>item.lang_code==="vi"&&Array.isArray(item.meanings)&&item.meanings.some(m=>m.definition_lang==="vi"));
+}
+function addMinhQndWord(raw){
+ const w=norm(raw);
+ if(!w||w.split(" ").length!==2||!/^[\\p{L}]+ [\\p{L}]+$/u.test(w)||blockedWords.has(w)||playableWords().includes(w))return false;
+ customAdded.add(w);bank.push(w);dictStats.MinhQND++;saveWordOverrides();rebuildWordIndex();return true;
+}
+async function fetchMinhQndCandidates(prefix){
+ const url=MINHQND_API+"/suggest?q="+encodeURIComponent(norm(prefix))+"&limit=20";
+ const response=await fetch(url,{cache:"force-cache"});
+ if(!response.ok)throw new Error("MinhQND API HTTP "+response.status);
+ const data=await response.json();
+ const suggestions=Array.isArray(data.suggestions)?data.suggestions:[];
+ const candidates=suggestions.map(norm).filter(w=>w&&w.split(" ").length===2&&first(w)===norm(prefix)&&/^[\\p{L}]+ [\\p{L}]+$/u.test(w)&&!blockedWords.has(w));
+ const checks=await Promise.all(candidates.map(async word=>({word,valid:await minhQndLookup(word).catch(()=>false)})));
+ for(const item of checks)if(item.valid)addMinhQndWord(item.word);
+ return candidates.filter(word=>playableWords().includes(word)&&!used.has(word));
 }
 const parseLines=raw=>raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
 const parseUnderthesea=raw=>raw.split(/\r?\n/).map(line=>{
@@ -694,8 +719,11 @@ function botTurn(){
  locked=true;update();
  $("status").innerHTML='🤖 Máy đang suy nghĩ<span class="turn">...</span>';
  if(botTimer)clearTimeout(botTimer);
- botTimer=setTimeout(()=>{
+ botTimer=setTimeout(async()=>{
   let opts=candidates(last);
+  if(!opts.length){
+   try{opts=await fetchMinhQndCandidates(last);}catch(e){console.warn("MinhQND:",e);}
+  }
   if(!opts.length){
    $("botWord").textContent="BÍ TỪ!";
    $("status").textContent="Máy không còn từ để nối — bạn thắng ván này! 🎉";
@@ -705,13 +733,32 @@ function botTurn(){
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
   $("botWord").textContent=choice;log("MÁY",choice);
-  if(!candidates(last).length){finishGame(false);return;}
+  let next=candidates(last);
+  if(!next.length){try{next=await fetchMinhQndCandidates(last);}catch(e){console.warn("MinhQND:",e);}}
+  if(!next.length){finishGame(false);return;}
   $("openingTurn").textContent="Máy đã nối xong. Đến lượt bạn: nối bằng tiếng “"+last+"”.";
   $("status").textContent="Đến lượt bạn! Hãy nối với tiếng: "+last;
   locked=false;update();prepareAnswer();
  },650);
 }
-function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(!playableWords().includes(w))return say("Cụm từ này chưa có trong từ điển. Bạn hãy kiểm tra chính tả hoặc thêm từ trong mục quản lý từ nhé!");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;profile.totalMoves++;profile.bestStreak=Math.max(profile.bestStreak,streak);savePlayerProfile();updateProfileUI();say("Chuẩn rồi!");botTurn()}
+async function submit(){
+ if(!started||locked)return;
+ let w=norm($("answer").value);
+ if(!w)return say("Bạn chưa nhập từ kìa!");
+ if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");
+ if(used.has(w))return say("Cụm từ này đã được dùng rồi!");
+ if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");
+ if(blockedWords.has(w))return say("Cụm từ này đã bị chặn trong kho từ.");
+ if(!playableWords().includes(w)){
+  locked=true;update();say("Đang kiểm tra từ điển MinhQND...");
+  try{
+   if(await minhQndLookup(w))addMinhQndWord(w);
+   else{locked=false;update();return say("MinhQND không tìm thấy cụm này trong từ điển tiếng Việt.");}
+  }catch(e){locked=false;update();return say("Không kết nối được từ điển MinhQND. Thử lại sau nhé.");}
+  locked=false;update();
+ }
+ used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;profile.totalMoves++;profile.bestStreak=Math.max(profile.bestStreak,streak);savePlayerProfile();updateProfileUI();say("Chuẩn rồi!");botTurn();
+}
 function chooseOpeningWord(){
  // Luôn dựng lại danh sách từ dùng được trước khi bốc, tránh chỉ mục cũ/rỗng.
  rebuildWordIndex();
