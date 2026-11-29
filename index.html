@@ -752,7 +752,7 @@ async function guardedStart(){
    $("profileNameInput").focus();
    return;
   }
-  start();
+  await start();
  }catch(error){
   console.error("Không thể bắt đầu ván:",error);
   $("profilePanel").classList.remove("hidden");
