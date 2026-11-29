@@ -315,7 +315,7 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="editNameBtn" type="button">👤 Đổi tên</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
  <section class="leaderboard"><h2>🏆 BẢNG XẾP HẠNG</h2><ol id="leaderboardList"><li class="leaderboard-empty">Đang tải bảng xếp hạng...</li></ol><div class="leaderboard-empty" id="leaderboardStatus"></div></section>
- <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
+ <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a> · <a href="https://github.com/vntk/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">VNTK Viet39K (MIT)</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
 
@@ -636,7 +636,44 @@ function addUndertheseaWords(items){
  }
  rebuildWordIndex();return added;
 }
-loadViet74K().then(loadUnderthesea);
+// Nguồn bổ sung VNTK Viet39K: danh sách mục từ tiếng Việt, giấy phép MIT.
+async function loadVntk(){
+ const status=$("dictStatus");
+ const CACHE_KEY="noi-tu-vntk-viet39k-two-syllables-v1";
+ const addWords=items=>{
+  const seen=new Set(bank.map(norm));let added=0;
+  for(const raw of items){
+   const w=norm(raw);
+   if(!w||w.split(" ").length!==2||!/^[\\p{L}]+ [\\p{L}]+$/u.test(w)||seen.has(w))continue;
+   seen.add(w);bank.push(w);added++;
+  }
+  rebuildWordIndex();return added;
+ };
+ try{
+  const cached=localStorage.getItem(CACHE_KEY);
+  if(cached){
+   const added=addWords(JSON.parse(cached));
+   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)`;
+   status.title=`VNTK Viet39K đã bổ sung ${added.toLocaleString("vi-VN")} cụm.`;
+   return;
+  }
+ }catch(e){}
+ status.textContent="📚 Đang nạp thêm từ điển VNTK...";
+ try{
+  const response=await fetch("https://raw.githubusercontent.com/vntk/dictionary/master/data/Viet39K.txt",{cache:"force-cache"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const raw=await response.text();
+  const cleaned=[...new Set(raw.split(/\\r?\\n/).map(norm).filter(w=>w&&w.split(" ").length===2&&/^[\\p{L}]+ [\\p{L}]+$/u.test(w)))];
+  const added=addWords(cleaned);
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(cleaned));}catch(e){}
+  status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
+  status.title=`Đã nạp thêm ${added.toLocaleString("vi-VN")} cụm hai tiếng từ VNTK Viet39K (MIT).`;
+ }catch(e){
+  status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
+  status.title="Không tải được nguồn VNTK; các nguồn từ hiện có vẫn hoạt động.";
+ }
+}
+loadViet74K().then(loadUnderthesea).then(loadVntk);
 function log(who,word){const e=document.createElement("div");e.className="entry";const t=document.createElement("span");t.className="tag";t.textContent=who;const b=document.createElement("strong");b.textContent=word;e.append(t,b);$("history").append(e);$("history").scrollTop=$("history").scrollHeight}
 function say(t){$("message").textContent=t}
 function prepareAnswer(){
