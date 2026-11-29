@@ -256,7 +256,7 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="history" id="history"><div class="entry"><span class="tag">LUẬT</span><span>Nối tiếng cuối của cụm trước với tiếng đầu của cụm sau.</span></div></div>
  <div class="controls"><input id="answer" maxlength="50" placeholder="Ví dụ: học sinh..." autocomplete="off"><button class="send" id="send">NỐI TỪ ↗</button></div>
  <div class="message" id="message" aria-live="polite"></div>
- <div class="actions"><button class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
+ <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
@@ -267,7 +267,7 @@ button:active{transform:translateY(0) scale(.98)}
   <p id="profileSummary">Nhập tên người chơi để lưu hồ sơ và bắt đầu.</p>
   <input class="profile-input" id="profileNameInput" maxlength="20" placeholder="Nhập tên của bạn..." autocomplete="nickname">
   <div class="profile-error" id="profileError" aria-live="polite"></div>
-  <button class="send" id="start">🎲 BẮT ĐẦU CHƠI</button>
+  <button type="button" class="send" id="start">🎲 BẮT ĐẦU CHƠI</button>
  </div>
 </div>
 <script>
@@ -379,19 +379,27 @@ function showReadyProfile(){
 }
 function saveProfileName(){
  const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
- if(!name){$("profileError").textContent="Bạn hãy nhập tên trước nhé!";return;}
+ if(!name){
+  $("profileError").textContent="Bạn hãy nhập tên trước nhé!";
+  $("profileNameInput").focus();
+  return;
+ }
  if(!profile){
   profile={name,points:0,wins:0,gamesPlayed:0,totalMoves:0,bestStreak:0,difficulty:currentDifficulty};
  }else{
   profile.name=name;
  }
- if(!savePlayerProfile()){
-  $("profileError").textContent="Không thể lưu tên. Hãy bật bộ nhớ trang web trong trình duyệt.";
-  return;
- }
- $("profileError").textContent="";
+ // Nếu trình duyệt chặn localStorage, vẫn cho chơi trong phiên hiện tại.
+ const saved=savePlayerProfile();
+ $("profileError").textContent=saved?"":"Không lưu được trên trình duyệt này, nhưng bạn vẫn có thể chơi.";
  updateProfileUI();
- start();
+ try{
+  start();
+ }catch(error){
+  console.error("Lỗi khi bắt đầu game:",error);
+  $("profileError").textContent="Game gặp lỗi khi khởi động. Hãy tải lại trang.";
+  $("overlay").classList.remove("hidden");
+ }
 }
 function initializePlayerProfile(){
  $("overlay").classList.remove("hidden");
@@ -665,7 +673,7 @@ function guardedStart(){
   $("status").textContent="Có lỗi khi bắt đầu ván. Hãy tải lại trang bằng Ctrl + F5.";
  }
 }
-$("start").onclick=saveProfileName;
+$("start").addEventListener("click",function(event){event.preventDefault();saveProfileName();});
 $("startGameBtn").onclick=guardedStart;
 $("restart").onclick=guardedStart;
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
