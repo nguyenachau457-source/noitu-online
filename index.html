@@ -645,7 +645,7 @@ async function minhQndLookup(word){
 }
 function addMinhQndWord(raw){
  const w=norm(raw);
- if(!w||w.split(" ").length!==2||!/^[\\p{L}]+ [\\p{L}]+$/u.test(w)||blockedWords.has(w)||playableWords().includes(w))return false;
+ if(!w||w.split(" ").length!==2||!/^[\p{L}]+ [\p{L}]+$/u.test(w)||blockedWords.has(w)||playableWords().includes(w))return false;
  customAdded.add(w);bank.push(w);dictStats.MinhQND++;saveWordOverrides();rebuildWordIndex();return true;
 }
 async function fetchMinhQndCandidates(prefix){
@@ -654,7 +654,7 @@ async function fetchMinhQndCandidates(prefix){
  if(!response.ok)throw new Error("MinhQND API HTTP "+response.status);
  const data=await response.json();
  const suggestions=Array.isArray(data.suggestions)?data.suggestions:[];
- const candidates=suggestions.map(norm).filter(w=>w&&w.split(" ").length===2&&first(w)===norm(prefix)&&/^[\\p{L}]+ [\\p{L}]+$/u.test(w)&&!blockedWords.has(w));
+ const candidates=suggestions.map(norm).filter(w=>w&&w.split(" ").length===2&&first(w)===norm(prefix)&&/^[\p{L}]+ [\p{L}]+$/u.test(w)&&!blockedWords.has(w));
  const checks=await Promise.all(candidates.map(async word=>({word,valid:await minhQndLookup(word).catch(()=>false)})));
  for(const item of checks)if(item.valid)addMinhQndWord(item.word);
  return candidates.filter(word=>playableWords().includes(word)&&!used.has(word));
