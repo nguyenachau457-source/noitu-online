@@ -2,6 +2,42 @@ export default {
  async fetch(request, env) {
   const url = new URL(request.url);
 
+
+  // Public room chat: text-only messages stored in D1.
+  if (url.pathname === "/api/room/messages" && request.method === "GET") {
+   try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS public_chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+    const after = Math.max(0, Math.floor(Number(url.searchParams.get("after")) || 0));
+    let results;
+    if (after > 0) {
+     const data = await env.DB.prepare("SELECT id, name, message, created_at FROM public_chat_messages WHERE id > ? ORDER BY id ASC LIMIT 100").bind(after).all();
+     results = data.results || [];
+    } else {
+     const data = await env.DB.prepare("SELECT id, name, message, created_at FROM public_chat_messages ORDER BY id DESC LIMIT 50").all();
+     results = (data.results || []).reverse();
+    }
+    return Response.json({ messages: results }, { headers: { "Cache-Control": "no-store" } });
+   } catch (error) {
+    console.error("Public chat read error:", error);
+    return Response.json({ error: "Phòng chat chưa kết nối được D1." }, { status: 503 });
+   }
+  }
+  if (url.pathname === "/api/room/send" && request.method === "POST") {
+   try {
+    const body = await request.json();
+    const name = String(body.name || "Khách").trim().replace(/\\s+/g, " ").slice(0, 20);
+    const message = String(body.message || "").trim();
+    if (!name || !message) return Response.json({ error: "Tên và tin nhắn không được để trống." }, { status: 400 });
+    if (message.length > 300) return Response.json({ error: "Tin nhắn tối đa 300 ký tự." }, { status: 400 });
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS public_chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+    const saved = await env.DB.prepare("INSERT INTO public_chat_messages (name, message) VALUES (?, ?) RETURNING id, name, message, created_at").bind(name, message).first();
+    return Response.json({ ok: true, message: saved }, { headers: { "Cache-Control": "no-store" } });
+   } catch (error) {
+    console.error("Public chat send error:", error);
+    return Response.json({ error: "Không gửi được tin nhắn. Hãy thử lại." }, { status: 503 });
+   }
+  }
+
   if (url.pathname === "/api/chat" && request.method === "POST") {
    try {
     const body = await request.json();
