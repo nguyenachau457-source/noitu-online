@@ -538,143 +538,65 @@ rebuildWordIndex();
 
 // Nạp Viet74K một lần, lọc các mục gồm đúng hai tiếng rồi lưu vào trình duyệt.
 // Sau khi lưu thành công, các lần chơi tiếp theo có thể dùng kho đã lưu mà không cần mạng.
-const DICT_CACHE_KEY = "noi-tu-viet74k-two-syllables-v1";
-async function loadViet74K(){
+// Theo dõi riêng số cụm mới thực sự được thêm từ từng nguồn.
+const dictStats={Viet74K:0,Underthesea:0,VNTK:0};
+function showDictStats(){
  const status=$("dictStatus");
- const addWords=(items)=>{
-  const seen=new Set(bank.map(norm)); let added=0;
-  for(const raw of items){
-   const w=norm(raw);
-   if(!w || w.split(" ").length!==2 || !/^\p{L}+ \p{L}+$/u.test(w) || seen.has(w)) continue;
-   seen.add(w); bank.push(w); added++;
-  }
-  rebuildWordIndex(); return added;
- };
- try{
-  const cached=localStorage.getItem(DICT_CACHE_KEY);
-  if(cached){
-   const items=JSON.parse(cached);
-   const added=addWords(items);
-   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)`;
-   status.title=`Đã thêm ${added.toLocaleString("vi-VN")} cụm từ từ kho Viet74K đã lưu.`;
-   return;
-  }
- }catch(e){ /* Nếu bộ nhớ trình duyệt lỗi, thử tải nguồn công khai. */ }
- status.textContent="📚 Đang nạp Viet74K...";
- const urls=[
-  "https://cdn.jsdelivr.net/gh/duyet/vietnamese-wordlist@master/Viet74K.txt",
-  "https://raw.githubusercontent.com/duyet/vietnamese-wordlist/master/Viet74K.txt"
- ];
- for(const url of urls){
-  try{
-   const response=await fetch(url,{cache:"force-cache"});
-   if(!response.ok) throw new Error("HTTP "+response.status);
-   const text=await response.text();
-   const items=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x && x.split(/\s+/).length===2);
-   const cleaned=[...new Set(items.map(norm).filter(w=>/^\p{L}+ \p{L}+$/u.test(w)))];
-   const added=addWords(cleaned);
-   try{localStorage.setItem(DICT_CACHE_KEY,JSON.stringify(cleaned));}catch(e){
-    status.textContent=`📚 Đã nạp ${bank.length.toLocaleString("vi-VN")} cụm (chưa lưu được)`;
-    return;
-   }
-   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
-   status.title=`Đã thêm ${added.toLocaleString("vi-VN")} cụm từ từ Viet74K. Nguồn: duyet/vietnamese-wordlist.`;
-   return;
-  }catch(e){ /* Thử URL dự phòng. */ }
- }
- status.textContent="📚 Kho từ: bản tích hợp sẵn";
- status.title="Không tải được Viet74K. Game vẫn chơi bằng kho từ có sẵn.";
+ const total=bank.length;
+ status.textContent="📚 Kho từ: "+total.toLocaleString("vi-VN")+" cụm | Viet74K +"+dictStats.Viet74K.toLocaleString("vi-VN")+" · Underthesea +"+dictStats.Underthesea.toLocaleString("vi-VN")+" · VNTK +"+dictStats.VNTK.toLocaleString("vi-VN");
+ status.title="Số cụm mới, không trùng, đã thêm trong phiên này. Tổng kho gồm cả từ tích hợp sẵn.";
 }
-async function loadUnderthesea(){
- const status=$("dictStatus");
- const CACHE_KEY="noi-tu-underthesea-dictionary-two-syllables-v1";
- const urls=[
-  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/hongocduc/words.txt",
-  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/tudientv/words.txt",
-  "https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/wiktionary/words.txt"
- ];
- const parseJsonLines=raw=>raw.split(/\r?\n/).map(line=>{
-  if(!line.trim()) return "";
-  try{const item=JSON.parse(line);return typeof item==="string"?item:(item.text||"");}
-  catch(e){return line.trim();}
- }).map(norm).filter(w=>w && w.split(" ").length===2 && /^\p{L}+ \p{L}+$/u.test(w));
- try{
-  const cached=localStorage.getItem(CACHE_KEY);
-  if(cached){
-   const added=addUndertheseaWords(JSON.parse(cached));
-   status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm (đã lưu)`;
-   status.title=`Underthesea đã bổ sung ${added.toLocaleString("vi-VN")} cụm.`;
-   return;
-  }
- }catch(e){}
- status.textContent="📚 Đang nạp Underthesea...";
- const all=[];
- for(const url of urls){
-  try{
-   const response=await fetch(url,{cache:"force-cache"});
-   if(!response.ok) throw new Error("HTTP "+response.status);
-   all.push(...parseJsonLines(await response.text()));
-  }catch(e){}
- }
- const cleaned=[...new Set(all)];
- if(!cleaned.length){
-  status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
-  status.title="Không tải được Underthesea. Game vẫn dùng kho từ hiện có.";
-  return;
- }
- const added=addUndertheseaWords(cleaned);
- try{localStorage.setItem(CACHE_KEY,JSON.stringify(cleaned));}catch(e){}
- status.textContent=`📚 Kho từ: ${bank.length.toLocaleString("vi-VN")} cụm`;
- status.title=`Underthesea: đã thêm ${added.toLocaleString("vi-VN")} cụm gồm đúng 2 tiếng.`;
-}
-function addUndertheseaWords(items){
+function addDictionaryWords(items){
  const seen=new Set(bank.map(norm));let added=0;
  for(const raw of items){
   const w=norm(raw);
-  if(!w||w.split(" ").length!==2||!/^[\p{L}]+ [\p{L}]+$/u.test(w)||seen.has(w))continue;
+  if(!w||w.split(" ").length!==2||!/^[\\p{L}]+ [\\p{L}]+$/u.test(w)||seen.has(w))continue;
   seen.add(w);bank.push(w);added++;
  }
  rebuildWordIndex();return added;
 }
-// Nguồn bổ sung VNTK Viet39K (MIT).
-async function loadVntk(){
+async function loadDictionarySource({name,key,urls,parse}){
  const status=$("dictStatus");
- const CACHE_KEY="noi-tu-vntk-viet39k-two-syllables-v3";
- const addWords=items=>{
-  const seen=new Set(bank.map(norm));let added=0;
-  for(const raw of items){
-   const w=norm(raw);
-   if(!w||w.split(" ").length!==2||!/^\p{L}+ \p{L}+$/u.test(w)||seen.has(w))continue;
-   seen.add(w);bank.push(w);added++;
-  }
-  rebuildWordIndex();return added;
- };
  try{
-  const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
-  if(Array.isArray(cached)&&cached.length){
-   const added=addWords(cached);
-   status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm (đã lưu)";
-   status.title="VNTK Viet39K đã bổ sung "+added.toLocaleString("vi-VN")+" cụm.";
-   return;
+  let items=null;
+  try{
+   const cached=JSON.parse(localStorage.getItem(key)||"null");
+   if(Array.isArray(cached)&&cached.length)items=cached;
+  }catch(e){}
+  if(!items){
+   status.textContent="📚 Đang nạp "+name+"...";
+   for(const url of urls){
+    try{
+     const response=await fetch(url,{cache:"no-store"});
+     if(!response.ok)throw new Error("HTTP "+response.status);
+     items=parse(await response.text());
+     if(items.length)break;
+    }catch(e){}
+   }
+   if(!items||!items.length)throw new Error("Không tải được dữ liệu từ nguồn");
+   items=[...new Set(items.map(norm).filter(w=>w&&w.split(" ").length===2&&/^[\\p{L}]+ [\\p{L}]+$/u.test(w)))];
+   if(!items.length)throw new Error("Không có cụm đúng hai tiếng");
+   try{localStorage.setItem(key,JSON.stringify(items));}catch(e){}
   }
- }catch(e){}
- status.textContent="📚 Đang nạp thêm từ điển VNTK...";
- try{
-  const response=await fetch("https://raw.githubusercontent.com/vntk/dictionary/master/data/Viet39K.txt",{cache:"no-store"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const raw=await response.text();
-  const cleaned=[...new Set(raw.split(/\r?\n/).map(norm).filter(w=>w&&w.split(" ").length===2&&/^\p{L}+ \p{L}+$/u.test(w)))];
-  if(!cleaned.length)throw new Error("Không tìm thấy cụm hai tiếng");
-  const added=addWords(cleaned);
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify(cleaned));}catch(e){}
-  status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm";
-  status.title="Đã nạp thêm "+added.toLocaleString("vi-VN")+" cụm hai tiếng từ VNTK Viet39K (MIT).";
+  dictStats[name]=addDictionaryWords(items);
+  showDictStats();
  }catch(e){
-  status.textContent="📚 Kho từ: "+bank.length.toLocaleString("vi-VN")+" cụm";
-  status.title="Không tải được VNTK: "+String(e.message||e);
+  showDictStats();
+  status.title+=" | "+name+": tải thất bại ("+String(e.message||e)+")";
  }
 }
-loadViet74K().then(loadUnderthesea).then(loadVntk);
+const parseLines=raw=>raw.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);
+const parseUnderthesea=raw=>raw.split(/\\r?\\n/).map(line=>{
+ if(!line.trim())return "";
+ try{const item=JSON.parse(line);return typeof item==="string"?item:(item.text||"");}
+ catch(e){return line.trim();}
+});
+const dictionarySources=[
+ {name:"Viet74K",key:"noi-tu-viet74k-two-syllables-v1",urls:["https://cdn.jsdelivr.net/gh/duyet/vietnamese-wordlist@master/Viet74K.txt","https://raw.githubusercontent.com/duyet/vietnamese-wordlist/master/Viet74K.txt"],parse:parseLines},
+ {name:"Underthesea",key:"noi-tu-underthesea-dictionary-two-syllables-v1",urls:["https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/hongocduc/words.txt","https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/tudientv/words.txt","https://raw.githubusercontent.com/undertheseanlp/dictionary/master/dictionaries/wiktionary/words.txt"],parse:parseUnderthesea},
+ {name:"VNTK",key:"noi-tu-vntk-viet39k-two-syllables-v3",urls:["https://raw.githubusercontent.com/vntk/dictionary/master/data/Viet39K.txt"],parse:parseLines}
+];
+(async()=>{for(const source of dictionarySources)await loadDictionarySource(source);showDictStats();})();
 function log(who,word){const e=document.createElement("div");e.className="entry";const t=document.createElement("span");t.className="tag";t.textContent=who;const b=document.createElement("strong");b.textContent=word;e.append(t,b);$("history").append(e);$("history").scrollTop=$("history").scrollHeight}
 function say(t){$("message").textContent=t}
 function prepareAnswer(){
