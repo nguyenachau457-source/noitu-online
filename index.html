@@ -453,7 +453,7 @@ function finishGame(won){
    .catch(()=>say(outcome+" "+sign+points+" điểm đã lưu trên thiết bị; máy chủ sẽ đồng bộ lại khi tải trang."));
  }else{say(outcome+" "+sign+points+" điểm. Không tìm thấy mã trận trên máy chủ.");}
 }
-function saveProfileName(){
+async function saveProfileName(){
  const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
  if(!name){
   $("profileError").textContent="Bạn hãy nhập tên trước nhé!";
@@ -744,7 +744,7 @@ document.querySelectorAll(".difficulty-btn").forEach(btn=>{
 });
 $("send").onclick=submit;
 $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
-function guardedStart(){
+async function guardedStart(){
  try{
   if(!profile){
    $("profilePanel").classList.remove("hidden");
