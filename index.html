@@ -583,17 +583,24 @@ function botTurn(){
 }
 function submit(){if(!started||locked)return;let w=norm($("answer").value);if(!w)return say("Bạn chưa nhập từ kìa!");if(w.split(" ").length!==2)return say("Luật chơi: mỗi lượt chỉ được nhập đúng 2 tiếng nhé! Ví dụ: mái nhà.");if(used.has(w))return say("Cụm từ này đã được dùng rồi!");if(last&&first(w)!==last)return say("Chưa đúng! Cụm mới phải bắt đầu bằng tiếng “"+last+"”.");used.add(w);$("answer").value="";$("youWord").textContent=w;$("botWord").textContent="Đang nghĩ...";log("BẠN",w);last=lastWord(w);$("openingTurn").textContent="Bạn đã nối “"+w+"”. Máy đang trả lời tiếp theo tiếng “"+last+"”...";score++;streak++;profile.totalMoves++;profile.bestStreak=Math.max(profile.bestStreak,streak);savePlayerProfile();updateProfileUI();say("Chuẩn rồi!");botTurn()}
 function chooseOpeningWord(){
- const words=playableWords();
+ // Luôn dựng lại danh sách từ dùng được trước khi bốc, tránh chỉ mục cũ/rỗng.
+ rebuildWordIndex();
+ const words=playableWords()
+  .map(norm)
+  .filter(w=>w && w.split(" ").length===2 && !blockedWords.has(w));
  if(!words.length)return "";
- // Thử vài cụm ngẫu nhiên để chọn một cụm có ít nhất một nước nối hợp lệ.
- for(let i=0;i<Math.min(120,words.length);i++){
-  const word=words[Math.floor(Math.random()*words.length)];
-  const nexts=wordIndex.get(lastWord(word))||[];
-  if(nexts.some(next=>norm(next)!==norm(word)&&!blockedWords.has(norm(next))))return word;
- }
- return words[Math.floor(Math.random()*words.length)]||"";
+ // Chọn ngẫu nhiên trực tiếp từ kho từ; không phụ thuộc việc có bao nhiêu nhánh nối tiếp.
+ return words[Math.floor(Math.random()*words.length)] || "";
 }
 function start(){
+ if(!profile){
+  $("overlay").classList.remove("hidden");
+  $("welcomePanel").classList.remove("hidden");
+  $("readyPanel").classList.add("hidden");
+  $("profileError").textContent="Hãy lưu tên người chơi trước khi bắt đầu nhé.";
+  $("profileNameInput").focus();
+  return;
+ }
  if(botTimer)clearTimeout(botTimer);
  used.clear();score=0;streak=0;last="";locked=false;started=true;
  $("overlay").classList.add("hidden");
@@ -604,12 +611,18 @@ function start(){
  $("botWord").textContent="Chờ lượt...";
  $("openingWord").textContent="Đang bốc từ...";
  $("openingTurn").textContent="Web đang chọn cụm từ và người trả lời...";
+ $("status").textContent="Đang chọn cụm từ ngẫu nhiên...";
  say("");
- const opening=chooseOpeningWord();
+ let opening="";
+ try{
+  opening=chooseOpeningWord();
+ }catch(error){
+  console.error("Lỗi bốc từ:",error);
+ }
  if(!opening){
   $("openingWord").textContent="Chưa có từ";
-  $("openingTurn").textContent="Kho từ chưa sẵn sàng";
-  $("status").textContent="Kho từ chưa sẵn sàng. Hãy thử tải lại trang nhé.";
+  $("openingTurn").textContent="Không đọc được kho từ. Hãy tải lại trang hoặc kiểm tra trình duyệt.";
+  $("status").textContent="Kho từ hiện đang trống hoặc không tải được. Hãy thử Ctrl + F5.";
   started=false;return;
  }
  profile.gamesPlayed++;
@@ -621,9 +634,9 @@ function start(){
  const playerFirst=Math.random()<0.5;
  if(playerFirst){
   locked=false;
-  $("openingTurn").textContent="🎯 Bạn được chọn ngẫu nhiên để trả lời trước. Hãy nối với tiếng “"+last+"”.";
-  $("status").textContent="Đến lượt bạn trả lời cụm từ ngẫu nhiên!";
-  $("youWord").textContent="Đến lượt bạn!";
+  $("openingTurn").textContent="🎯 "+profile.name+" được chọn ngẫu nhiên để trả lời trước. Hãy nối với tiếng “"+last+"”.";
+  $("status").textContent="Đến lượt "+profile.name+" trả lời cụm từ ngẫu nhiên!";
+  $("youWord").textContent="Đến lượt "+profile.name+"!";
   $("answer").focus();
  }else{
   locked=true;
