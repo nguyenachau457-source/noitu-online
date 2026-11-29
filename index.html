@@ -283,12 +283,59 @@ button:active{transform:translateY(0) scale(.98)}
 .chat-note{padding:0 13px 9px;color:#8295b6;font-size:10px;background:#0d1930}
 @media(max-width:560px){.chat-launcher{right:16px;bottom:16px;width:56px;height:56px}.chat-window{right:10px;bottom:82px;height:min(470px,calc(100vh - 105px))}}
 
+
+/* ===== SANH CHON CHE DO ===== */
+.lobby-panel{display:grid;gap:18px;margin-bottom:20px}
+.lobby-heading{text-align:center}
+.lobby-heading h2{margin:0;color:#f3f8ff;font-size:clamp(23px,4vw,30px)}
+.lobby-heading p{margin:7px 0 0;color:#aab9d6;font-size:14px}
+.lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lobby-mode{position:relative;min-height:116px;text-align:left;padding:17px;border:1px solid rgba(132,166,221,.25);border-radius:17px;background:linear-gradient(145deg,rgba(20,39,72,.95),rgba(15,25,50,.95));color:#f4f7ff}
+.lobby-mode strong{display:block;font-size:16px;margin:0 0 7px}
+.lobby-mode span{display:block;color:#aab9d6;font-size:12px;line-height:1.5;font-weight:500}
+.lobby-mode.available{border-color:rgba(105,240,226,.55);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.lobby-mode.available strong{color:#79f5e6}
+.lobby-mode:disabled{cursor:not-allowed;opacity:.68;transform:none!important;filter:none!important}
+.lobby-tag{display:inline-block!important;width:max-content;margin-top:10px;padding:4px 8px;border-radius:99px;background:rgba(105,240,226,.12);color:#8cf2e5!important;font-size:10px!important;font-weight:850!important;letter-spacing:.5px}
+.lobby-tag.soon{background:rgba(255,218,120,.1);color:#ffdf91!important}
+.lobby-note{text-align:center;color:#91a2c2;font-size:12px;line-height:1.5}
+main:not(.game-open)>:not(#lobbyPanel){display:none!important}
+@media(max-width:560px){.lobby-grid{grid-template-columns:1fr}.lobby-mode{min-height:95px}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header><h1>🔗 NỐI TỪ</h1><p>Thử tài nối chữ — máy sẽ chọn đường nối khó nhất!</p><p class="creator-credit"><span class="creator-star">✦</span><span class="creator-label">NHÀ SÁNG TẠO</span><strong>NGUYỄN Á CHÂU</strong><span class="creator-star">✦</span></p></header>
+
 <main class="card">
+ <section class="lobby-panel" id="lobbyPanel">
+  <div class="lobby-heading">
+   <h2>🎮 SẢNH TRÒ CHƠI</h2>
+   <p>Chọn chế độ mà mày muốn thử sức.</p>
+  </div>
+  <div class="lobby-grid">
+   <button type="button" class="lobby-mode available" id="modeClassic">
+    <strong>🔗 Nối từ cổ điển</strong><span>Nối cụm từ đúng luật, đấu trí với Bot và tích lũy điểm.</span><span class="lobby-tag">CHƠI ĐƯỢC NGAY</span>
+   </button>
+   <button type="button" class="lobby-mode" disabled>
+    <strong>🔤 Ghép chữ</strong><span>Sắp xếp chữ cái để tìm ra từ đúng.</span><span class="lobby-tag soon">ĐANG PHÁT TRIỂN</span>
+   </button>
+   <button type="button" class="lobby-mode" disabled>
+    <strong>⚔️ Đấu 1vs1 Online</strong><span>Ghép trận với người chơi khác và tranh thứ hạng.</span><span class="lobby-tag soon">ĐANG PHÁT TRIỂN</span>
+   </button>
+   <button type="button" class="lobby-mode" disabled>
+    <strong>👥 Phòng chơi nhóm</strong><span>Tạo phòng riêng và mời bạn bè cùng chơi.</span><span class="lobby-tag soon">ĐANG PHÁT TRIỂN</span>
+   </button>
+   <button type="button" class="lobby-mode" disabled>
+    <strong>🃏 Nối từ thẻ bài</strong><span>Dùng thẻ hỗ trợ để thay đổi cục diện trận đấu.</span><span class="lobby-tag soon">ĐANG PHÁT TRIỂN</span>
+   </button>
+   <button type="button" class="lobby-mode" disabled>
+    <strong>👑 Vua Tiếng Việt & Gom từ</strong><span>Thử thách vốn từ qua các kiểu chơi khác nhau.</span><span class="lobby-tag soon">ĐANG PHÁT TRIỂN</span>
+   </button>
+  </div>
+  <div class="lobby-note">Các chế độ đang phát triển sẽ được mở dần. Hồ sơ, điểm và bảng xếp hạng hiện tại vẫn được giữ nguyên.</div>
+ </section>
  <section class="profile-panel" id="profilePanel">
   <div class="profile-panel-title">👤 HỒ SƠ NGƯỜI CHƠI</div>
   <p id="profileSummary">Nhập tên để lưu hồ sơ và bắt đầu chơi.</p>
@@ -840,6 +887,11 @@ chatForm.addEventListener("submit",async event=>{
  }finally{chatTyping.classList.add("hidden");chatInput.focus();}
 });
 
+$("modeClassic").addEventListener("click",()=>{
+ document.querySelector("main.card").classList.add("game-open");
+ $("profilePanel").scrollIntoView({behavior:"smooth",block:"center"});
+});
+ 
 initializePlayerProfile();
 update();
 loadLeaderboard();
