@@ -802,6 +802,10 @@ async function loadLeaderboard(){
   const data=await response.json();
   leaderboardData=Array.isArray(data)?data:[];
   renderLeaderboard();
+  if(profile){
+   const serverPlayer=leaderboardData.find(item=>String(item.name||"").trim().toLowerCase()===String(profile.name||"").trim().toLowerCase());
+   if(serverPlayer){profile.points=Math.max(0,Math.floor(Number(serverPlayer.points)||0));profile.wins=Math.max(0,Math.floor(Number(serverPlayer.wins)||0));savePlayerProfile();updateProfileUI();}
+  }
  }catch(error){if(!leaderboardData.length)list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
 }
 initializePlayerProfile();
