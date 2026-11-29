@@ -23,7 +23,7 @@ export default {
     const points = rewards[difficulty][won ? "win" : "lose"];
     const wins = won ? 1 : 0;
     await env.DB.prepare(
-     "INSERT INTO players (name, points, wins, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(name) DO UPDATE SET points = points + excluded.points, wins = wins + excluded.wins, updated_at = CURRENT_TIMESTAMP"
+     "INSERT INTO players (name, points, wins, updated_at) VALUES (?, MAX(0, ?), ?, CURRENT_TIMESTAMP) ON CONFLICT(name) DO UPDATE SET points = MAX(0, points + excluded.points), wins = wins + excluded.wins, updated_at = CURRENT_TIMESTAMP"
     ).bind(name, points, wins).run();
     return Response.json({ ok: true, points, wins });
    } catch (error) {
