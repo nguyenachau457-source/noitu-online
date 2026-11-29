@@ -203,10 +203,6 @@ button:active{transform:translateY(0) scale(.98)}
  overflow-wrap:anywhere;
 }
 .opening-turn{font-size:13px;line-height:1.5;color:#bbcae5}
-.answer-prompt{text-align:center;margin:0 0 16px;padding:17px 14px;border:1px solid rgba(105,240,226,.48);border-radius:18px;background:linear-gradient(135deg,rgba(16,54,70,.75),rgba(19,35,63,.92));box-shadow:0 0 26px rgba(105,240,226,.09),inset 0 1px rgba(255,255,255,.07)}
-.answer-prompt-label{font-size:11px;font-weight:900;letter-spacing:1.8px;color:#8cefe4}
-.answer-prompt-word{margin-top:6px;font-size:clamp(30px,6vw,44px);font-weight:950;color:#fff1b5;letter-spacing:.5px}
-
 .player.active{border-color:rgba(105,240,226,.72);box-shadow:0 0 0 1px rgba(105,240,226,.12),0 0 30px rgba(77,225,211,.12),inset 0 1px rgba(255,255,255,.06);transform:translateY(-2px)}
 
 
@@ -286,10 +282,6 @@ button:active{transform:translateY(0) scale(.98)}
   <div class="opening-kicker">🎲 CỤM TỪ NGẪU NHIÊN</div>
   <div class="opening-word" id="openingWord">Chờ bốc từ...</div>
   <div class="opening-turn" id="openingTurn">Bấm “Bắt đầu chơi” để web chọn từ và người trả lời</div>
- </section>
- <section class="answer-prompt hidden" id="answerPrompt" aria-live="polite">
-  <div class="answer-prompt-label">ĐẾN LƯỢT BẠN — HÃY NỐI TIẾP</div>
-  <div class="answer-prompt-word" id="requiredWord">...</div>
  </section>
  <section class="arena">
   <div class="player you" id="youCard"><div class="name" id="playerDisplayName">🧑 BẠN</div><div class="word" id="youWord">Chờ lượt...</div></div>
@@ -610,8 +602,6 @@ function log(who,word){const e=document.createElement("div");e.className="entry"
 function say(t){$("message").textContent=t}
 function update(){
  $("score").textContent=score;$("streak").textContent=streak;
- const prompt=$("answerPrompt");
- if(prompt){prompt.classList.toggle("hidden",!started||locked||gameFinished||!last);$("requiredWord").textContent=last?last+" ...":"...";}
  $("youCard").classList.toggle("active",started&&!locked);
  $("botCard").classList.toggle("active",started&&locked);
  document.querySelectorAll(".difficulty-btn").forEach(btn=>{
