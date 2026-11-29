@@ -412,6 +412,7 @@ function finishGame(won){
  if(won)profile.wins++;
  if(!won)streak=0;
  savePlayerProfile();updateProfileUI();update();
+ updateLeaderboardImmediately(profile.name,points,won);
  const sign=points>0?"+":"";
  const outcome=won?"Bạn thắng! 🎉":"Bạn thua ván này.";
  $("openingTurn").textContent=outcome+" "+sign+points+" điểm ("+({easy:"Dễ",medium:"Vừa",hard:"Khó"}[currentDifficulty])+")";
@@ -724,21 +725,36 @@ $("editNameBtn").onclick=()=>{$("profilePanel").classList.remove("hidden");$("pr
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked||gameFinished)return;finishGame(false)};
+let leaderboardData=[];
+function renderLeaderboard(){
+ const list=$("leaderboardList"),status=$("leaderboardStatus");
+ list.innerHTML="";
+ const sorted=[...leaderboardData].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name,"vi"));
+ if(!sorted.length){list.innerHTML='<li class="leaderboard-empty">Chưa có người chơi ghi điểm.</li>';return;}
+ sorted.slice(0,100).forEach((item,index)=>{
+  const li=document.createElement("li");
+  li.textContent=(index===0?"🥇 ":index===1?"🥈 ":index===2?"🥉 ":"")+" "+item.name+" — "+item.points+" điểm ("+item.wins+" thắng)";
+  list.append(li);
+ });
+ status.textContent="";
+}
+function updateLeaderboardImmediately(name,points,won){
+ const cleanName=String(name||"").trim().replace(/\\s+/g," ").slice(0,20);
+ let player=leaderboardData.find(item=>item.name===cleanName);
+ if(!player){player={name:cleanName,points:0,wins:0};leaderboardData.push(player);}
+ player.points+=points;
+ if(won)player.wins+=1;
+ renderLeaderboard();
+}
 async function loadLeaderboard(){
  const list=$("leaderboardList"),status=$("leaderboardStatus");
  try{
-  const response=await fetch("/api/leaderboard");
+  const response=await fetch("/api/leaderboard",{cache:"no-store"});
   if(!response.ok)throw new Error("API chưa sẵn sàng");
   const data=await response.json();
-  list.innerHTML="";
-  if(!data.length){list.innerHTML='<li class="leaderboard-empty">Chưa có người chơi ghi điểm.</li>';return;}
-  data.forEach((item,index)=>{
-   const li=document.createElement("li");
-   li.textContent=(index===0?"🥇 ":index===1?"🥈 ":index===2?"🥉 ":"")+" "+item.name+" — "+item.points+" điểm ("+item.wins+" thắng)";
-   list.append(li);
-  });
-  status.textContent="";
- }catch(error){list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
+  leaderboardData=Array.isArray(data)?data:[];
+  renderLeaderboard();
+ }catch(error){if(!leaderboardData.length)list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
 }
 initializePlayerProfile();
 update();
