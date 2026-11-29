@@ -388,15 +388,14 @@ function savePlayerProfile(){
 }
 function updateProfileUI(){
  if(!profile)return;
- $("playerDisplayName").textContent="🧑 "+profile.name;
- $("totalPoints").textContent=profile.points.toLocaleString("vi-VN");
- $("totalWins").textContent=profile.wins.toLocaleString("vi-VN");
- $("welcomeTitle").textContent="Chào mừng trở lại, "+profile.name+"!";
- $("profileSummary").textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván · 🧩 "+profile.totalMoves+" lượt nối · 🔥 Kỷ lục chuỗi: "+profile.bestStreak+". Đã lưu trên thiết bị này.";
-}
-function showReadyProfile(){
- $("welcomePanel").classList.add("hidden");
- $("readyPanel").classList.remove("hidden");
+ const playerName=$("playerDisplayName");
+ const points=$("totalPoints");
+ const wins=$("totalWins");
+ const summary=$("profileSummary");
+ if(playerName)playerName.textContent="🧑 "+profile.name;
+ if(points)points.textContent=profile.points.toLocaleString("vi-VN");
+ if(wins)wins.textContent=profile.wins.toLocaleString("vi-VN");
+ if(summary)summary.textContent="🏆 "+profile.points+" điểm · 🥇 "+profile.wins+" lần thắng · 🎮 "+profile.gamesPlayed+" ván · 🧩 "+profile.totalMoves+" lượt nối · 🔥 Kỷ lục chuỗi: "+profile.bestStreak+". Đã lưu trên thiết bị này.";
 }
 function saveProfileName(){
  const name=$("profileNameInput").value.trim().replace(/[\u0000-\u001F\u007F]/g,"").replace(/\s+/g," ").slice(0,20);
@@ -680,7 +679,7 @@ $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
 function guardedStart(){
  try{
   if(!profile){
-   $("overlay").classList.remove("hidden");
+   $("profilePanel").classList.remove("hidden");
    $("profileError").textContent="Nhập tên người chơi trước nhé.";
    $("profileNameInput").focus();
    return;
@@ -688,7 +687,8 @@ function guardedStart(){
   start();
  }catch(error){
   console.error("Không thể bắt đầu ván:",error);
-  $("status").textContent="Có lỗi khi bắt đầu ván. Hãy tải lại trang bằng Ctrl + F5.";
+  $("profilePanel").classList.remove("hidden");
+  $("profileError").textContent="Game gặp lỗi khởi động. Hãy thử bấm BẮT ĐẦU CHƠI một lần nữa.";
  }
 }
 $("start").addEventListener("click",function(event){event.preventDefault();saveProfileName();});
