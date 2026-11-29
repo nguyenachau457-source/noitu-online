@@ -14,7 +14,7 @@ export default {
   if (url.pathname === "/api/result" && request.method === "POST") {
    try {
     const body = await request.json();
-    const name = String(body.name || "").trim().replace(/\\s+/g, " ").slice(0, 20);
+    const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 20);
     const difficulty = String(body.difficulty || "");
     const won = body.won === true;
     const rewards = { easy: { win: 3, lose: -2 }, medium: { win: 5, lose: -6 }, hard: { win: 10, lose: -15 } };
@@ -33,7 +33,7 @@ export default {
   if (url.pathname === "/api/win" && request.method === "POST") {
    try {
     const body = await request.json();
-    const name = String(body.name || "").trim().replace(/\\s+/g, " ").slice(0, 20);
+    const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 20);
     if (!name) return Response.json({ error: "Tên không hợp lệ." }, { status: 400 });
     await env.DB.prepare(
      "INSERT INTO players (name, points, wins, updated_at) VALUES (?, 10, 1, CURRENT_TIMESTAMP) ON CONFLICT(name) DO UPDATE SET points = points + 10, wins = wins + 1, updated_at = CURRENT_TIMESTAMP"
