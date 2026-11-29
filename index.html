@@ -461,7 +461,7 @@ function updateProfileUI(){
 function finishGame(won){
  if(gameFinished||!profile)return;
  gameFinished=true;
- const rewards={easy:{win:3,lose:-2},medium:{win:5,lose:-6},hard:{win:10,lose:-15}};
+ const rewards={easy:{win:10,lose:-2},medium:{win:10,lose:-6},hard:{win:10,lose:-15}};
  const points=rewards[currentDifficulty][won?"win":"lose"];
  profile.points=Math.max(0,profile.points+points);
  if(won)profile.wins++;
