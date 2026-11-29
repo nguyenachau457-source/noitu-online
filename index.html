@@ -257,6 +257,11 @@ button:active{transform:translateY(0) scale(.98)}
 #editNameBtn{font-size:12px}
 @media(max-width:560px){.profile-panel-controls{flex-direction:column}.profile-panel-controls .send{width:100%}.profile-input{width:100%}}
 
+
+.leaderboard{margin-top:18px;padding:16px;border:1px solid rgba(255,218,120,.25);border-radius:18px;background:rgba(7,15,33,.55)}
+.leaderboard h2{margin:0 0 10px;color:#ffdf91;font-size:18px}
+.leaderboard ol{margin:0;padding-left:26px}.leaderboard li{padding:7px 4px;border-bottom:1px solid #ffffff12;color:#eaf2ff}
+.leaderboard small{color:#9fb0d0}.leaderboard-empty{color:#9fb0d0;font-size:13px}
 </style>
 </head>
 <body>
@@ -288,6 +293,7 @@ button:active{transform:translateY(0) scale(.98)}
  <div class="message" id="message" aria-live="polite"></div>
  <div class="actions"><button type="button" class="send" id="startGameBtn">🎲 BẮT ĐẦU</button><button class="secondary" id="editNameBtn" type="button">👤 Đổi tên</button><button class="secondary" id="hint">💡 Gợi ý</button><button class="secondary" id="skip">⏭ Bỏ lượt</button><button class="secondary" id="restart">↻ Chơi lại</button></div>
 
+ <section class="leaderboard"><h2>🏆 BẢNG XẾP HẠNG</h2><ol id="leaderboardList"><li class="leaderboard-empty">Đang tải bảng xếp hạng...</li></ol><div class="leaderboard-empty" id="leaderboardStatus"></div></section>
  <div class="hint">Kho từ mở rộng: Viet74K (GPL-2.0) + Underthesea Dictionary (GPL-3.0). Chỉ lọc cụm đúng 2 tiếng. Lần đầu cần Internet để nạp và lưu kho; những lần sau sẽ dùng bản đã lưu trên trình duyệt. <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener" style="color:var(--cyan)">Viet74K</a> · <a href="https://github.com/undertheseanlp/dictionary" target="_blank" rel="noopener" style="color:var(--cyan)">Underthesea Dictionary</a><br>Mẹo: “học sinh” → tiếng cuối là “sinh”, máy có thể nối “sinh nhật”. Không được dùng lại cụm từ đã xuất hiện. Máy ưu tiên chọn cụm khiến bạn khó nối tiếp nhất.</div>
 </main>
 </div>
@@ -589,7 +595,7 @@ function botTurn(){
    $("botWord").textContent="BÍ TỪ!";
    $("status").textContent="Máy không còn từ để nối — bạn thắng ván này! 🎉";
    say("Chiến thắng! Bấm Chơi lại để đấu tiếp nhé.");
-   profile.points+=10;profile.wins++;savePlayerProfile();updateProfileUI();$("openingTurn").textContent="🎉 "+profile.name+" thắng ván này! Được cộng 10 điểm.";say("Chiến thắng! Bạn nhận được +10 điểm. Tổng điểm: "+profile.points+".");locked=true;$("answer").disabled=true;update();return;
+   profile.points+=10;profile.wins++;savePlayerProfile();updateProfileUI();fetch("/api/win",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profile.name})}).then(()=>loadLeaderboard()).catch(()=>{});$("openingTurn").textContent="🎉 "+profile.name+" thắng ván này! Được cộng 10 điểm.";say("Chiến thắng! Bạn nhận được +10 điểm. Tổng điểm: "+profile.points+".");locked=true;$("answer").disabled=true;update();return;
   }
   const choice=chooseBotWord(opts);
   used.add(norm(choice));last=lastWord(choice);
@@ -698,8 +704,25 @@ $("editNameBtn").onclick=()=>{$("profilePanel").classList.remove("hidden");$("pr
 $("profileNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
 $("hint").onclick=()=>{if(!started)return say("Bấm BẮT ĐẦU CHƠI trước nhé.");let opts=last?candidates(last):playableWords().slice(0,10);say(opts.length?"Gợi ý: "+opts.slice(0,Math.min(3,opts.length)).join(" • "):"Không tìm thấy gợi ý — máy có thể đã bí!");};
 $("skip").onclick=()=>{if(!started||locked)return;say("Bạn đã bỏ lượt. Máy thắng lượt này!");streak=0;update();botTurn()};
+async function loadLeaderboard(){
+ const list=$("leaderboardList"),status=$("leaderboardStatus");
+ try{
+  const response=await fetch("/api/leaderboard");
+  if(!response.ok)throw new Error("API chưa sẵn sàng");
+  const data=await response.json();
+  list.innerHTML="";
+  if(!data.length){list.innerHTML='<li class="leaderboard-empty">Chưa có người chơi ghi điểm.</li>';return;}
+  data.forEach((item,index)=>{
+   const li=document.createElement("li");
+   li.textContent=(index===0?"🥇 ":index===1?"🥈 ":index===2?"🥉 ":"")+" "+item.name+" — "+item.points+" điểm ("+item.wins+" thắng)";
+   list.append(li);
+  });
+  status.textContent="";
+ }catch(error){list.innerHTML='<li class="leaderboard-empty">Bảng xếp hạng sẽ hiện sau khi kết nối D1.</li>';status.textContent="Chưa kết nối máy chủ.";}
+}
 initializePlayerProfile();
 update();
+loadLeaderboard();
 
 </script>
 </body>
